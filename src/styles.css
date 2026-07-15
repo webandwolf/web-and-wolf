@@ -83,6 +83,8 @@ button {
   --gradient-c: hsl(184 94% 54%);
   --gradient-d: hsl(232 94% 58%);
   --gradient-e: hsl(78 96% 72%);
+  --gradient-shift-x: 0px;
+  --gradient-shift-y: 0px;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -100,14 +102,14 @@ button {
 }
 
 .nav-shell::before {
-  inset: -24px;
+  inset: -56px -120px;
   background:
-    radial-gradient(ellipse at 8% 108%, var(--gradient-d) 0 24%, transparent 58%),
-    radial-gradient(ellipse at 37% -36%, var(--gradient-c) 0 26%, transparent 61%),
-    radial-gradient(ellipse at 66% 142%, var(--gradient-a) 0 24%, transparent 61%),
-    radial-gradient(ellipse at 94% -44%, var(--gradient-e) 0 24%, transparent 62%),
+    radial-gradient(ellipse 30% 155% at 7% 48%, var(--gradient-d) 0 34%, transparent 72%),
+    radial-gradient(ellipse 34% 165% at 34% 54%, var(--gradient-c) 0 32%, transparent 74%),
+    radial-gradient(ellipse 31% 150% at 61% 46%, var(--gradient-a) 0 31%, transparent 72%),
+    radial-gradient(ellipse 34% 160% at 91% 53%, var(--gradient-e) 0 32%, transparent 74%),
     linear-gradient(
-      108deg,
+      96deg,
       var(--gradient-d) 0%,
       var(--gradient-c) 22%,
       var(--gradient-a) 43%,
@@ -117,7 +119,7 @@ button {
     );
   filter: blur(13px) saturate(135%);
   opacity: var(--gradient-strength);
-  transform: scale(1.035);
+  transform: translate3d(var(--gradient-shift-x), var(--gradient-shift-y), 0) scale(1.08);
   transition: opacity 520ms cubic-bezier(0.2, 0.7, 0.2, 1), filter 520ms ease;
 }
 
@@ -140,6 +142,12 @@ button {
 .nav-shell > * {
   position: relative;
   z-index: 1;
+}
+
+.nav-link-label,
+.nav-button-content {
+  display: inline-block;
+  transform: translateY(1px);
 }
 
 .hero-images {
@@ -187,11 +195,18 @@ button {
 }
 
 @media (hover: hover) {
-  .draggable-hero-image:hover,
-  .draggable-hero-image.is-dragging {
+  .draggable-hero-image:hover {
     cursor:
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='18' fill='%23f2f0ec' stroke='%230b0b0b' stroke-width='1.5'/%3E%3Cpath d='M20 7v26M7 20h26M20 7l-5 5m5-5 5 5M20 33l-5-5m5 5 5-5M7 20l5-5m-5 5 5 5M33 20l-5-5m5 5-5 5' fill='none' stroke='%230b0b0b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 20 20,
       move;
+  }
+
+
+  .draggable-hero-image.is-dragging,
+  .draggable-hero-image.is-dragging:hover {
+    cursor:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='18' fill='%230b0b0b' stroke='%23f2f0ec' stroke-width='1.5'/%3E%3Cpath d='M13 18.5v-3a2 2 0 0 1 4 0v2-5a2 2 0 0 1 4 0v5-3.5a2 2 0 0 1 4 0v4-1.5a2 2 0 0 1 4 0v5.5c0 6-3.6 9-9 9-4.8 0-7.2-2.8-9.5-7.2l-1.2-2.3a2 2 0 0 1 3.4-2.1L15 22' fill='none' stroke='%23f2f0ec' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 20 20,
+      grabbing;
   }
 }
 
@@ -212,9 +227,9 @@ button {
   position: fixed;
   left: 50%;
   top: 50%;
-  z-index: 20;
-  width: min(88vw, 1480px);
-  height: min(80vh, 880px);
+  z-index: 60;
+  width: 108vw;
+  height: min(88vh, 980px);
   overflow: hidden;
   pointer-events: none;
   background: #111;
@@ -263,6 +278,12 @@ button {
   outline-offset: -5px;
 }
 
+.straight-section-rule {
+  width: 100%;
+  height: 1px;
+  background: rgb(0 0 0 / 0.8);
+}
+
 .section-rule {
   width: 100%;
   height: 5px;
@@ -277,8 +298,8 @@ button {
   overflow: hidden;
 }
 
-.service-mark::before,
-.service-mark::after {
+.service-close::before,
+.service-close::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -287,16 +308,22 @@ button {
   transform: translate(-50%, -50%);
 }
 
-.service-mark {
+.service-close {
   position: relative;
+  pointer-events: none !important;
 }
 
-.service-mark::before {
+.service-close.is-enabled {
+  pointer-events: auto !important;
+  cursor: pointer;
+}
+
+.service-close::before {
   width: 70%;
   height: 1px;
 }
 
-.service-mark::after {
+.service-close::after {
   width: 1px;
   height: 70%;
 }
@@ -329,7 +356,7 @@ button {
   }
 
   .hero-images img,
-  .service-mark,
+    .service-close,
   .service-media-backdrop,
   .service-media-backdrop img,
   .service-media-backdrop video {
@@ -365,7 +392,7 @@ button {
   }
 
   .service-media-backdrop {
-    width: 92vw;
-    height: 72vh;
+    width: 112vw;
+    height: 78vh;
   }
 }

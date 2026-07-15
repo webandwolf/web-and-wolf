@@ -1,7 +1,12 @@
 import { useEffect, useId, useRef, useState } from "react";
 
-export default function AnimatedSectionRule() {
+type AnimatedSectionRuleProps = {
+  mode?: "scroll" | "continuous";
+};
+
+export default function AnimatedSectionRule({ mode = "scroll" }: AnimatedSectionRuleProps) {
   const ruleRef = useRef<HTMLDivElement | null>(null);
+  const patternRef = useRef<SVGPatternElement | null>(null);
   const patternId = `section-wave-${useId().replaceAll(":", "")}`;
   const [isVisible, setIsVisible] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -23,12 +28,33 @@ export default function AnimatedSectionRule() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (mode !== "scroll" || reduceMotion) return;
+
+    let animationFrame = 0;
+    const updateFromScroll = () => {
+      const phase = ((window.scrollY * 0.34) % 20 + 20) % 20;
+      patternRef.current?.setAttribute("x", `${-phase}`);
+      animationFrame = 0;
+    };
+    const requestUpdate = () => {
+      if (!animationFrame) animationFrame = window.requestAnimationFrame(updateFromScroll);
+    };
+
+    updateFromScroll();
+    window.addEventListener("scroll", requestUpdate, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", requestUpdate);
+      if (animationFrame) window.cancelAnimationFrame(animationFrame);
+    };
+  }, [mode, reduceMotion]);
+
   return (
     <div ref={ruleRef} className="section-rule" aria-hidden="true">
       <svg width="100%" height="5" focusable="false">
         <defs>
-          <pattern id={patternId} width="20" height="4" patternUnits="userSpaceOnUse">
-            {isVisible && !reduceMotion ? (
+          <pattern ref={patternRef} id={patternId} width="20" height="4" patternUnits="userSpaceOnUse">
+            {mode === "continuous" && isVisible && !reduceMotion ? (
               <animate attributeName="x" from="-20" to="0" dur="0.3s" repeatCount="indefinite" />
             ) : null}
             <path
@@ -44,4 +70,8 @@ export default function AnimatedSectionRule() {
       </svg>
     </div>
   );
+}
+
+export function StraightSectionRule() {
+  return <div className="straight-section-rule" aria-hidden="true" />;
 }

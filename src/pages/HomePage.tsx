@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import AnimatedSectionRule from "../components/AnimatedSectionRule";
+import AnimatedSectionRule, { StraightSectionRule } from "../components/AnimatedSectionRule";
 import DraggableHeroGallery from "../components/DraggableHeroGallery";
 import ServiceMediaBackdrop from "../components/ServiceMediaBackdrop";
 import type { ActiveServiceMedia } from "../components/ServiceMediaBackdrop";
@@ -52,8 +52,11 @@ export default function Home() {
       const scrollY = window.scrollY;
       const strength = Math.min(1, scrollY / 120);
       const colorPhase = scrollY * 0.012;
+      const horizontalPhase = scrollY * 0.0075;
       navigation.dataset.scrolled = scrollY > 2 ? "true" : "false";
       navigation.style.setProperty("--gradient-strength", strength.toFixed(3));
+      navigation.style.setProperty("--gradient-shift-x", `${Math.sin(horizontalPhase) * 78}px`);
+      navigation.style.setProperty("--gradient-shift-y", `${Math.sin(horizontalPhase * 0.53 + 0.8) * 5}px`);
       navigation.style.setProperty("--gradient-a", `hsl(${338 + Math.sin(colorPhase) * 12} 100% 61%)`);
       navigation.style.setProperty("--gradient-b", `hsl(${46 + Math.cos(colorPhase * 0.87) * 10} 100% 64%)`);
       navigation.style.setProperty("--gradient-c", `hsl(${184 + Math.sin(colorPhase * 0.72 + 1.2) * 14} 94% 54%)`);
@@ -83,26 +86,23 @@ export default function Home() {
         Skip to content
       </a>
 
-      <header className="pointer-events-none sticky top-3 z-50 px-3 sm:px-4 lg:top-4 lg:px-5">
+      <header className="pointer-events-none sticky top-3 z-[100] px-3 sm:px-4 lg:top-4 lg:px-5">
         <div ref={navRef} className="nav-shell pointer-events-auto mx-auto flex h-[68px] max-w-[1600px] items-center justify-between border border-black/80 px-5 md:px-8 lg:px-10">
           <a href="#top" className="font-display text-[29px] leading-none tracking-[-0.04em]" aria-label="Web and Wolf home">
             Web &amp; Wolf
           </a>
           <nav aria-label="Primary navigation" className="flex items-center gap-3 md:gap-8">
             <a className="hidden text-[12px] font-medium uppercase tracking-[0.08em] transition-opacity hover:opacity-55 md:block" href="#services">
-              Services
+              <span className="nav-link-label">Services</span>
             </a>
             <a className="hidden text-[12px] font-medium uppercase tracking-[0.08em] transition-opacity hover:opacity-55 md:block" href="#process">
-              Process
-            </a>
-            <a className="hidden text-[12px] font-medium uppercase tracking-[0.08em] transition-opacity hover:opacity-55 sm:block" href="https://www.instagram.com/webandwolf" target="_blank" rel="noreferrer">
-              Instagram
+              <span className="nav-link-label">Process</span>
             </a>
             <a
               className="group inline-flex min-h-11 items-center gap-3 rounded-full border border-black px-4 text-[12px] font-medium uppercase tracking-[0.06em] transition-colors hover:bg-black hover:text-white md:px-6"
               href="mailto:hello@webandwolf.com?subject=Estimate%20Request"
             >
-              Start a Project <span className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"><Arrow /></span>
+              <span className="nav-button-content">Start a Project <span className="inline-block transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"><Arrow /></span></span>
             </a>
           </nav>
         </div>
@@ -162,7 +162,7 @@ export default function Home() {
 
         <AnimatedSectionRule />
 
-        <section id="services" className="relative z-[30] mx-auto max-w-[1600px] px-5 py-20 sm:px-8 md:py-28 lg:px-12 lg:py-36">
+        <section id="services" className="relative mx-auto max-w-[1600px] px-5 py-20 sm:px-8 md:py-28 lg:px-12 lg:py-36">
           <div className="grid gap-10 md:grid-cols-12 md:gap-8">
             <p className="eyebrow md:col-span-3">Built around the brief</p>
             <p className="font-display text-[clamp(2.6rem,4.6vw,5rem)] leading-[1.01] tracking-[-0.035em] md:col-span-9">
@@ -172,34 +172,49 @@ export default function Home() {
 
           <ol className="mt-20 grid border-l border-t border-black/80 sm:grid-cols-2 md:mt-28 lg:grid-cols-4">
             {services.map((service, index) => (
-              <li key={service.title} className="relative z-[31] min-h-[330px] border-b border-r border-black/80 md:min-h-[360px]">
-                <button
-                  type="button"
-                  className={`service-card group flex h-full min-h-[330px] w-full flex-col p-5 text-left transition-colors duration-300 md:min-h-[360px] md:p-6 ${activeServiceMedia?.index === index ? "bg-black text-[var(--paper)]" : "hover:bg-black hover:text-[var(--paper)] focus-visible:bg-black focus-visible:text-[var(--paper)]"}`}
-                  aria-pressed={activeServiceMedia?.index === index}
+              <li key={service.title} className={`relative min-h-[330px] border-b border-r border-black/80 md:min-h-[360px] ${activeServiceMedia?.index === index ? "z-[70]" : "z-0"}`}>
+                <div
+                  className={`service-card group relative flex h-full min-h-[330px] w-full cursor-pointer flex-col p-5 text-left transition-colors duration-300 md:min-h-[360px] md:p-6 ${activeServiceMedia?.index === index ? "is-active bg-black text-[var(--paper)]" : "hover:bg-black hover:text-[var(--paper)] focus-within:bg-black focus-within:text-[var(--paper)]"}`}
                   onPointerEnter={(event) => activateServiceMedia(service, index, event.currentTarget)}
                   onPointerLeave={(event) => {
                     if (event.pointerType === "mouse") setActiveServiceMedia(null);
                   }}
-                  onFocus={(event) => activateServiceMedia(service, index, event.currentTarget)}
-                  onBlur={() => setActiveServiceMedia(null)}
-                  onClick={(event) => activateServiceMedia(service, index, event.currentTarget)}
                 >
-                  <span className="flex items-start justify-between">
+                  <button
+                    type="button"
+                    className="absolute inset-0 z-0"
+                    aria-label={`View ${service.title} media`}
+                    aria-pressed={activeServiceMedia?.index === index}
+                    onFocus={(event) => activateServiceMedia(service, index, event.currentTarget.parentElement!)}
+                    onBlur={(event) => {
+                      if (!event.currentTarget.parentElement?.contains(event.relatedTarget)) setActiveServiceMedia(null);
+                    }}
+                    onClick={(event) => activateServiceMedia(service, index, event.currentTarget.parentElement!)}
+                  />
+                  <span className="pointer-events-none relative z-10 flex items-start justify-between">
                     <span className="text-[11px] font-semibold tracking-[0.12em]">{service.number}</span>
-                    <span aria-hidden="true" className="service-mark h-12 w-12 rounded-full border border-current transition-transform duration-500 group-hover:rotate-45" />
+                    <button
+                      type="button"
+                      className={`service-close pointer-events-auto h-12 w-12 rounded-full border border-current transition-transform duration-500 group-hover:rotate-45 ${activeServiceMedia?.index === index ? "is-enabled rotate-45" : ""}`}
+                      aria-label={`Close ${service.title} media`}
+                      tabIndex={activeServiceMedia?.index === index ? 0 : -1}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        if (activeServiceMedia?.index === index) setActiveServiceMedia(null);
+                      }}
+                    />
                   </span>
-                  <span className="mt-auto">
+                  <span className="pointer-events-none relative z-10 mt-auto">
                     <span className="block font-display text-[30px] leading-[0.95] tracking-[-0.035em]">{service.title}</span>
                     <span className="mt-5 block text-sm leading-[1.45] opacity-70 transition-opacity group-hover:opacity-90">{service.body}</span>
                   </span>
-                </button>
+                </div>
               </li>
             ))}
           </ol>
         </section>
 
-        <AnimatedSectionRule />
+        <StraightSectionRule />
 
         <section id="process">
           <div className="mx-auto grid max-w-[1600px] md:grid-cols-2">
@@ -223,7 +238,7 @@ export default function Home() {
           </div>
         </section>
 
-        <AnimatedSectionRule />
+        <StraightSectionRule />
 
         <section className="mx-auto max-w-[1600px] px-5 py-20 sm:px-8 md:py-28 lg:px-12">
           <div className="grid gap-8 pb-16 md:grid-cols-12 md:pb-24">
@@ -246,7 +261,8 @@ export default function Home() {
               Schedule a Free Consultation <span className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"><Arrow /></span>
             </a>
           </div>
-          <div className="flex flex-col gap-4 border-t border-black/80 py-5 text-[11px] font-semibold uppercase tracking-[0.08em] sm:flex-row sm:items-center sm:justify-between">
+          <AnimatedSectionRule mode="continuous" />
+          <div className="flex flex-col gap-4 py-5 text-[11px] font-semibold uppercase tracking-[0.08em] sm:flex-row sm:items-center sm:justify-between">
             <p>© Web &amp; Wolf LLC 2026</p>
             <div className="flex gap-5">
               <a className="hover:underline" href="https://www.instagram.com/webandwolf" target="_blank" rel="noreferrer">Instagram</a>
