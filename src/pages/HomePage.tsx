@@ -1,52 +1,183 @@
-const imageBase =
-  "https://images.squarespace-cdn.com/content/v1/664fda580b885632d33487c9";
-
-const services = [
-  {
-    number: "01",
-    title: "Brand Identity & Voice",
-    body: "A brand is not a logo or style. Your brand is the relationship between your product or organization and people. This relationship is built using communication across multiple channels.",
-  },
-  {
-    number: "02",
-    title: "Digital Presence",
-    body: "Websites, user interface design, and user experience consulting. If you already have an online presence, we’ll audit it for usability and effectiveness against your competitors.",
-  },
-  {
-    number: "03",
-    title: "Packaging",
-    body: "If your product has packaging, that’s literally your customer’s main touchpoint—”just a label” isn’t enough. It must work equally well in their hands, on a retail shelf, and in ecommerce photos.",
-  },
-  {
-    number: "04",
-    title: "Social Media",
-    body: "Professional social media is a mix of customer service, digital marketing, and analytics. We’ll build an audience for your brand using a strategic blend of advertising and organic content strategies.",
-  },
-  {
-    number: "05",
-    title: "Audience Targeting",
-    body: "We deep-dive the hell out of your industry and specific market niche. This ensures you are positioned to be unique, memorable, and successful compared to existing competition.",
-  },
-  {
-    number: "06",
-    title: "Product Visuals",
-    body: "Whether you need an art directed lifestyle photoshoot with models or photorealistic digital renderings, we can handle your image needs. There’s no need to outsource.",
-  },
-  {
-    number: "07",
-    title: "Branded Environments",
-    body: "Branded environments extend the identity of your business into its physical location. Creating a cohesive experience for your customers makes your brand more memorable and effective.",
-  },
-  {
-    number: "08",
-    title: "Advertising & Promotions",
-    body: "We produce multi-channel campaigns that resonate with customers. Wherever your audience is—on TikTok, listening to a niche podcast, or driving down the I-5—we’ll reach them.",
-  },
-];
+import { useEffect, useRef, useState } from "react";
+import type { CSSProperties, PointerEvent as ReactPointerEvent, RefObject } from "react";
+import { imageBase, industries, services } from "../content/siteContent";
 
 const Arrow = () => <span aria-hidden="true">↗</span>;
 
+type DraggableHeroImageProps = {
+  className: string;
+  src: string;
+  alt: string;
+  centerImageRef: RefObject<HTMLElement | null>;
+  isCenter?: boolean;
+};
+
+type DragTransform = {
+  x: number;
+  y: number;
+  rotation: number;
+  scale: number;
+  dragging: boolean;
+};
+
+function DraggableHeroImage({
+  className,
+  src,
+  alt,
+  centerImageRef,
+  isCenter = false,
+}: DraggableHeroImageProps) {
+  const figureRef = useRef<HTMLElement | null>(null);
+  const originRef = useRef({
+    pointerX: 0,
+    pointerY: 0,
+    x: 0,
+    y: 0,
+    centerX: 0,
+    lastPointerX: 0,
+  });
+  const [transform, setTransform] = useState<DragTransform>({
+    x: 0,
+    y: 0,
+    rotation: 0,
+    scale: 1,
+    dragging: false,
+  });
+
+  const onPointerDown = (event: ReactPointerEvent<HTMLElement>) => {
+    if (event.button !== 0) return;
+
+    const figure = figureRef.current;
+    if (!figure) return;
+
+    const rect = figure.getBoundingClientRect();
+    originRef.current = {
+      pointerX: event.clientX,
+      pointerY: event.clientY,
+      x: transform.x,
+      y: transform.y,
+      centerX: rect.left + rect.width / 2,
+      lastPointerX: event.clientX,
+    };
+    figure.setPointerCapture(event.pointerId);
+    setTransform((current) => ({ ...current, dragging: true }));
+  };
+
+  const onPointerMove = (event: ReactPointerEvent<HTMLElement>) => {
+    if (!transform.dragging) return;
+
+    const figure = figureRef.current;
+    if (!figure) return;
+
+    const origin = originRef.current;
+    const deltaX = event.clientX - origin.pointerX;
+    const deltaY = event.clientY - origin.pointerY;
+    const centerX = origin.centerX + deltaX;
+    const centerDistance = Math.abs(window.innerWidth / 2 - centerX);
+    const proximity = Math.max(0, 1 - centerDistance / (window.innerWidth * 0.34));
+    const centerHeight = centerImageRef.current?.offsetHeight ?? figure.offsetHeight;
+    const maxScale = isCenter ? 1 : Math.max(1, centerHeight / figure.offsetHeight);
+    const scale = 1 + (maxScale - 1) * proximity;
+    const pointerVelocity = event.clientX - origin.lastPointerX;
+    const rotation = Math.max(-2.4, Math.min(2.4, pointerVelocity * 0.16));
+
+    origin.lastPointerX = event.clientX;
+    setTransform({
+      x: origin.x + deltaX,
+      y: origin.y + deltaY,
+      rotation,
+      scale,
+      dragging: true,
+    });
+  };
+
+  const finishDrag = (event: ReactPointerEvent<HTMLElement>) => {
+    if (!transform.dragging) return;
+    if (figureRef.current?.hasPointerCapture(event.pointerId)) {
+      figureRef.current.releasePointerCapture(event.pointerId);
+    }
+    setTransform((current) => ({ ...current, dragging: false, rotation: 0 }));
+  };
+
+  const style = {
+    transform: `translate3d(${transform.x}px, ${transform.y}px, 0) rotate(${transform.rotation}deg) scale(${transform.scale})`,
+    zIndex: transform.dragging ? 30 : Math.ceil(transform.scale * 10),
+  } as CSSProperties;
+
+  return (
+    <figure
+      ref={(node) => {
+        figureRef.current = node;
+        if (isCenter) centerImageRef.current = node;
+      }}
+      className={`${className} draggable-hero-image ${transform.dragging ? "is-dragging" : ""}`}
+      style={style}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={finishDrag}
+      onPointerCancel={finishDrag}
+      aria-label={`${alt} Drag to reposition this image.`}
+    >
+      <img
+        className="h-full w-full select-none object-cover"
+        src={src}
+        alt={alt}
+        draggable="false"
+        decoding="async"
+        fetchPriority={isCenter ? "high" : "auto"}
+      />
+    </figure>
+  );
+}
+
+function IndustrySequence({ hidden = false }: { hidden?: boolean }) {
+  return (
+    <span className="ticker-sequence" aria-hidden={hidden || undefined}>
+      {industries.map((industry) => (
+        <span className="contents" key={industry}>
+          <span>{industry}</span>
+          <span aria-hidden="true">·</span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
 export default function Home() {
+  const navRef = useRef<HTMLDivElement | null>(null);
+  const centerImageRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    let animationFrame = 0;
+
+    const updateNavigation = () => {
+      const navigation = navRef.current;
+      if (!navigation) return;
+
+      const scrollY = window.scrollY;
+      const strength = Math.min(1, scrollY / 120);
+      navigation.dataset.scrolled = scrollY > 2 ? "true" : "false";
+      navigation.style.setProperty("--gradient-strength", strength.toFixed(3));
+      navigation.style.setProperty("--gradient-shift", `${scrollY * 0.11}px`);
+      navigation.style.setProperty("--gradient-a", `hsl(${(335 + scrollY * 0.055) % 360} 100% 61%)`);
+      navigation.style.setProperty("--gradient-b", `hsl(${(28 + scrollY * 0.075) % 360} 100% 58%)`);
+      navigation.style.setProperty("--gradient-c", `hsl(${(220 + scrollY * 0.045) % 360} 100% 57%)`);
+      navigation.style.setProperty("--gradient-d", `hsl(${(270 + scrollY * 0.065) % 360} 100% 62%)`);
+      animationFrame = 0;
+    };
+
+    const requestNavigationUpdate = () => {
+      if (!animationFrame) animationFrame = window.requestAnimationFrame(updateNavigation);
+    };
+
+    updateNavigation();
+    window.addEventListener("scroll", requestNavigationUpdate, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", requestNavigationUpdate);
+      if (animationFrame) window.cancelAnimationFrame(animationFrame);
+    };
+  }, []);
+
   return (
     <div className="min-h-screen overflow-x-clip bg-[var(--paper)] text-[var(--ink)]">
       <a
@@ -56,8 +187,8 @@ export default function Home() {
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-50 border-b border-black/80 bg-[var(--paper)]/95 backdrop-blur-md">
-        <div className="mx-auto flex h-[72px] max-w-[1600px] items-center justify-between px-5 md:px-8 lg:px-12">
+      <header className="pointer-events-none sticky top-3 z-50 px-3 sm:px-4 lg:top-4 lg:px-5">
+        <div ref={navRef} className="nav-shell pointer-events-auto mx-auto flex h-[68px] max-w-[1600px] items-center justify-between border border-black/80 px-5 md:px-8 lg:px-10">
           <a href="#top" className="font-display text-[29px] leading-none tracking-[-0.04em]" aria-label="Web and Wolf home">
             Web &amp; Wolf
           </a>
@@ -82,26 +213,39 @@ export default function Home() {
       </header>
 
       <main id="main">
-        <section id="top" className="relative mx-auto max-w-[1600px] px-5 pb-20 pt-16 sm:px-8 md:pb-28 md:pt-24 lg:px-12 lg:pt-28">
-          <div className="mb-7 flex items-end justify-between text-[11px] font-semibold uppercase tracking-[0.12em] md:mb-10 md:text-xs">
-            <span>Product</span>
-            <span>Branding · Design</span>
-            <span>Marketing</span>
+        <section id="top" className="relative mx-auto max-w-[1600px] px-5 pb-20 pt-20 sm:px-8 md:pb-28 md:pt-24 lg:px-12 lg:pt-28">
+          <div className="hero-title-stage relative">
+            <div className="hero-side-labels mb-7 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.12em] md:absolute md:inset-x-0 md:top-1/2 md:z-20 md:mb-0 md:-translate-y-1/2 md:text-xs">
+              <span>Product</span>
+              <span>Marketing</span>
+            </div>
+            <h1 className="relative z-10 mx-auto max-w-[1000px] text-center font-display text-[clamp(4.1rem,8.1vw,8.25rem)] leading-[0.82] tracking-[-0.055em]">
+              <span className="block">Strategic branding</span>
+              <span className="block">and design for</span>
+              <span className="block">consumer goods.</span>
+            </h1>
           </div>
-          <h1 className="relative z-10 mx-auto max-w-[1180px] text-center font-display text-[clamp(4.2rem,9.3vw,9.25rem)] leading-[0.78] tracking-[-0.055em]">
-            Strategic branding and design for consumer goods.
-          </h1>
 
-          <div className="hero-images relative z-0 -mt-2 grid grid-cols-12 items-end gap-3 md:-mt-7 md:gap-6">
-            <figure className="col-span-4 h-[32vw] max-h-[560px] min-h-[240px] overflow-hidden md:col-span-3 md:-ml-12">
-              <img className="h-full w-full object-cover" src={`${imageBase}/c4d03e47-98f0-463c-b31a-176ac074ca4d/top+view+window+light+v3.png?format=1500w`} alt="two wine bottles laying on a neutral background with shadows across them" />
-            </figure>
-            <figure className="col-span-4 h-[43vw] max-h-[680px] min-h-[330px] overflow-hidden md:col-span-5 md:col-start-5">
-              <img className="h-full w-full object-cover" src={`${imageBase}/196486b1-2ec7-447d-878a-c5d2327e0239/zinverness_scifi.jpg?format=1500w`} alt="Colorful wine campaign artwork" />
-            </figure>
-            <figure className="col-span-4 h-[32vw] max-h-[560px] min-h-[240px] overflow-hidden md:col-span-3 md:col-start-11 md:-mr-12">
-              <img className="h-full w-full object-cover" src={`${imageBase}/c0596f06-4a1b-4f22-a1be-03aa84ac7578/cairjn_web.jpg?format=1500w`} alt="Screenshot of the Cairjn winery website." />
-            </figure>
+          <div className="hero-images relative z-0 mt-5 grid grid-cols-12 items-end gap-3 md:-mt-2 md:gap-6">
+            <DraggableHeroImage
+              className="col-span-4 h-[32vw] max-h-[560px] min-h-[240px] overflow-hidden md:col-span-3 md:-ml-12"
+              src={`${imageBase}/c4d03e47-98f0-463c-b31a-176ac074ca4d/top+view+window+light+v3.png?format=1500w`}
+              alt="two wine bottles laying on a neutral background with shadows across them"
+              centerImageRef={centerImageRef}
+            />
+            <DraggableHeroImage
+              className="col-span-4 h-[43vw] max-h-[680px] min-h-[330px] overflow-hidden md:col-span-5 md:col-start-5"
+              src={`${imageBase}/196486b1-2ec7-447d-878a-c5d2327e0239/zinverness_scifi.jpg?format=1500w`}
+              alt="Colorful wine campaign artwork"
+              centerImageRef={centerImageRef}
+              isCenter
+            />
+            <DraggableHeroImage
+              className="col-span-4 h-[32vw] max-h-[560px] min-h-[240px] overflow-hidden md:col-span-3 md:col-start-11 md:-mr-12"
+              src={`${imageBase}/c0596f06-4a1b-4f22-a1be-03aa84ac7578/cairjn_web.jpg?format=1500w`}
+              alt="Screenshot of the Cairjn winery website."
+              centerImageRef={centerImageRef}
+            />
           </div>
           <a href="#about" className="mt-8 inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.12em] md:mt-10">
             Explore the studio <span aria-hidden="true">↓</span>
@@ -121,7 +265,7 @@ export default function Home() {
             </div>
             <div className="md:col-span-8">
               <div className="aspect-[4/3] overflow-hidden bg-black">
-                <img className="h-full w-full object-cover" src={`${imageBase}/44cde88b-695e-42a3-bcd7-941321def397/w%26wclips.gif?format=1500w`} alt="Fast-moving slideshow of a dozen different design and marketing projects completed by Web & Wolf." />
+                <img className="h-full w-full object-cover" src={`${imageBase}/44cde88b-695e-42a3-bcd7-941321def397/w%26wclips.gif?format=1500w`} alt="Fast-moving slideshow of a dozen different design and marketing projects completed by Web & Wolf." loading="lazy" decoding="async" />
               </div>
             </div>
           </div>
@@ -129,8 +273,8 @@ export default function Home() {
 
         <section className="overflow-hidden border-b border-black/80 py-7 md:py-10" aria-label="Industries served">
           <div className="marquee flex w-max whitespace-nowrap font-display text-[clamp(3.4rem,6.5vw,7rem)] leading-none tracking-[-0.045em]">
-            <span className="pr-8">Wine · Hospitality · Cannabis · Beer · Fine Foods · Personal Care ·</span>
-            <span aria-hidden="true" className="pr-8">Wine · Hospitality · Cannabis · Beer · Fine Foods · Personal Care ·</span>
+            <IndustrySequence />
+            <IndustrySequence hidden />
           </div>
         </section>
 
@@ -161,7 +305,7 @@ export default function Home() {
         <section id="process" className="border-y border-black/80">
           <div className="mx-auto grid max-w-[1600px] md:grid-cols-2">
             <div className="relative min-h-[440px] overflow-hidden md:min-h-[760px]">
-              <img className="absolute inset-0 h-full w-full object-cover" src={`${imageBase}/3a2a515e-bc8e-4b45-a393-3145f39336ed/dead-work.jpg?format=1500w`} alt="a room with a wood floor and concrete wall, across the floor there are books and leaning on the wall are framed designs" />
+              <img className="absolute inset-0 h-full w-full object-cover" src={`${imageBase}/3a2a515e-bc8e-4b45-a393-3145f39336ed/dead-work.jpg?format=1500w`} alt="a room with a wood floor and concrete wall, across the floor there are books and leaning on the wall are framed designs" loading="lazy" decoding="async" />
               <span className="absolute left-5 top-5 rounded-full bg-[var(--paper)] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] md:left-8 md:top-8">Process</span>
             </div>
             <div className="flex flex-col justify-between px-5 py-16 sm:px-8 md:px-12 md:py-14 lg:px-16">
