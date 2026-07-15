@@ -20,6 +20,8 @@ Herd proxies that project domain to Vite's loopback server on port 3000. The loo
 - `src/app/router.tsx` is the route registry for the future multi-page site.
 - `src/pages/` contains route-level page modules and is code-split by Vite.
 - `src/content/` keeps approved written content separate from presentation code.
+- `src/content/siteContent.ts` also contains the CMS-shaped hero gallery and per-service media records.
+- `src/components/` contains reusable interactive gallery, service-media, and section-rule systems.
 - `src/styles.css` contains the shared design system and interaction styling.
 - `public/` contains self-hosted fonts and static assets.
 

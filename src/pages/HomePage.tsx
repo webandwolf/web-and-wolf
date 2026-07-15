@@ -1,134 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import type { CSSProperties, PointerEvent as ReactPointerEvent, RefObject } from "react";
-import { imageBase, industries, services } from "../content/siteContent";
+import AnimatedSectionRule from "../components/AnimatedSectionRule";
+import DraggableHeroGallery from "../components/DraggableHeroGallery";
+import ServiceMediaBackdrop from "../components/ServiceMediaBackdrop";
+import type { ActiveServiceMedia } from "../components/ServiceMediaBackdrop";
+import { heroMedia, imageBase, industries, services } from "../content/siteContent";
 
 const Arrow = () => <span aria-hidden="true">↗</span>;
-
-type DraggableHeroImageProps = {
-  className: string;
-  src: string;
-  alt: string;
-  centerImageRef: RefObject<HTMLElement | null>;
-  isCenter?: boolean;
-};
-
-type DragTransform = {
-  x: number;
-  y: number;
-  rotation: number;
-  scale: number;
-  dragging: boolean;
-};
-
-function DraggableHeroImage({
-  className,
-  src,
-  alt,
-  centerImageRef,
-  isCenter = false,
-}: DraggableHeroImageProps) {
-  const figureRef = useRef<HTMLElement | null>(null);
-  const originRef = useRef({
-    pointerX: 0,
-    pointerY: 0,
-    x: 0,
-    y: 0,
-    centerX: 0,
-    lastPointerX: 0,
-  });
-  const [transform, setTransform] = useState<DragTransform>({
-    x: 0,
-    y: 0,
-    rotation: 0,
-    scale: 1,
-    dragging: false,
-  });
-
-  const onPointerDown = (event: ReactPointerEvent<HTMLElement>) => {
-    if (event.button !== 0) return;
-
-    const figure = figureRef.current;
-    if (!figure) return;
-
-    const rect = figure.getBoundingClientRect();
-    originRef.current = {
-      pointerX: event.clientX,
-      pointerY: event.clientY,
-      x: transform.x,
-      y: transform.y,
-      centerX: rect.left + rect.width / 2,
-      lastPointerX: event.clientX,
-    };
-    figure.setPointerCapture(event.pointerId);
-    setTransform((current) => ({ ...current, dragging: true }));
-  };
-
-  const onPointerMove = (event: ReactPointerEvent<HTMLElement>) => {
-    if (!transform.dragging) return;
-
-    const figure = figureRef.current;
-    if (!figure) return;
-
-    const origin = originRef.current;
-    const deltaX = event.clientX - origin.pointerX;
-    const deltaY = event.clientY - origin.pointerY;
-    const centerX = origin.centerX + deltaX;
-    const centerDistance = Math.abs(window.innerWidth / 2 - centerX);
-    const proximity = Math.max(0, 1 - centerDistance / (window.innerWidth * 0.34));
-    const centerHeight = centerImageRef.current?.offsetHeight ?? figure.offsetHeight;
-    const maxScale = isCenter ? 1 : Math.max(1, centerHeight / figure.offsetHeight);
-    const scale = 1 + (maxScale - 1) * proximity;
-    const pointerVelocity = event.clientX - origin.lastPointerX;
-    const rotation = Math.max(-2.4, Math.min(2.4, pointerVelocity * 0.16));
-
-    origin.lastPointerX = event.clientX;
-    setTransform({
-      x: origin.x + deltaX,
-      y: origin.y + deltaY,
-      rotation,
-      scale,
-      dragging: true,
-    });
-  };
-
-  const finishDrag = (event: ReactPointerEvent<HTMLElement>) => {
-    if (!transform.dragging) return;
-    if (figureRef.current?.hasPointerCapture(event.pointerId)) {
-      figureRef.current.releasePointerCapture(event.pointerId);
-    }
-    setTransform((current) => ({ ...current, dragging: false, rotation: 0 }));
-  };
-
-  const style = {
-    transform: `translate3d(${transform.x}px, ${transform.y}px, 0) rotate(${transform.rotation}deg) scale(${transform.scale})`,
-    zIndex: transform.dragging ? 30 : Math.ceil(transform.scale * 10),
-  } as CSSProperties;
-
-  return (
-    <figure
-      ref={(node) => {
-        figureRef.current = node;
-        if (isCenter) centerImageRef.current = node;
-      }}
-      className={`${className} draggable-hero-image ${transform.dragging ? "is-dragging" : ""}`}
-      style={style}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={finishDrag}
-      onPointerCancel={finishDrag}
-      aria-label={`${alt} Drag to reposition this image.`}
-    >
-      <img
-        className="h-full w-full select-none object-cover"
-        src={src}
-        alt={alt}
-        draggable="false"
-        decoding="async"
-        fetchPriority={isCenter ? "high" : "auto"}
-      />
-    </figure>
-  );
-}
 
 function IndustrySequence({ hidden = false }: { hidden?: boolean }) {
   return (
@@ -145,7 +22,25 @@ function IndustrySequence({ hidden = false }: { hidden?: boolean }) {
 
 export default function Home() {
   const navRef = useRef<HTMLDivElement | null>(null);
-  const centerImageRef = useRef<HTMLElement | null>(null);
+  const [activeServiceMedia, setActiveServiceMedia] = useState<ActiveServiceMedia | null>(null);
+
+  const activateServiceMedia = (
+    service: (typeof services)[number],
+    index: number,
+    card: HTMLElement,
+  ) => {
+    const rect = card.getBoundingClientRect();
+    const cardCenterX = rect.left + rect.width / 2;
+    const cardCenterY = rect.top + rect.height / 2;
+    setActiveServiceMedia({
+      index,
+      title: service.title,
+      media: service.media,
+      anchorX: (cardCenterX - window.innerWidth / 2) * 0.12,
+      anchorY: (cardCenterY - window.innerHeight / 2) * 0.08,
+      rotation: index % 2 === 0 ? -0.65 : 0.65,
+    });
+  };
 
   useEffect(() => {
     let animationFrame = 0;
@@ -156,13 +51,14 @@ export default function Home() {
 
       const scrollY = window.scrollY;
       const strength = Math.min(1, scrollY / 120);
+      const colorPhase = scrollY * 0.012;
       navigation.dataset.scrolled = scrollY > 2 ? "true" : "false";
       navigation.style.setProperty("--gradient-strength", strength.toFixed(3));
-      navigation.style.setProperty("--gradient-shift", `${scrollY * 0.11}px`);
-      navigation.style.setProperty("--gradient-a", `hsl(${(335 + scrollY * 0.055) % 360} 100% 61%)`);
-      navigation.style.setProperty("--gradient-b", `hsl(${(28 + scrollY * 0.075) % 360} 100% 58%)`);
-      navigation.style.setProperty("--gradient-c", `hsl(${(220 + scrollY * 0.045) % 360} 100% 57%)`);
-      navigation.style.setProperty("--gradient-d", `hsl(${(270 + scrollY * 0.065) % 360} 100% 62%)`);
+      navigation.style.setProperty("--gradient-a", `hsl(${338 + Math.sin(colorPhase) * 12} 100% 61%)`);
+      navigation.style.setProperty("--gradient-b", `hsl(${46 + Math.cos(colorPhase * 0.87) * 10} 100% 64%)`);
+      navigation.style.setProperty("--gradient-c", `hsl(${184 + Math.sin(colorPhase * 0.72 + 1.2) * 14} 94% 54%)`);
+      navigation.style.setProperty("--gradient-d", `hsl(${232 + Math.cos(colorPhase * 0.64 + 0.8) * 16} 94% 58%)`);
+      navigation.style.setProperty("--gradient-e", `hsl(${70 + Math.sin(colorPhase * 0.55 + 2.1) * 8} 96% 72%)`);
       animationFrame = 0;
     };
 
@@ -212,6 +108,8 @@ export default function Home() {
         </div>
       </header>
 
+      <ServiceMediaBackdrop active={activeServiceMedia} />
+
       <main id="main">
         <section id="top" className="relative mx-auto max-w-[1600px] px-5 pb-20 pt-20 sm:px-8 md:pb-28 md:pt-24 lg:px-12 lg:pt-28">
           <div className="hero-title-stage relative">
@@ -226,33 +124,15 @@ export default function Home() {
             </h1>
           </div>
 
-          <div className="hero-images relative z-0 mt-5 grid grid-cols-12 items-end gap-3 md:-mt-2 md:gap-6">
-            <DraggableHeroImage
-              className="col-span-4 h-[32vw] max-h-[560px] min-h-[240px] overflow-hidden md:col-span-3 md:-ml-12"
-              src={`${imageBase}/c4d03e47-98f0-463c-b31a-176ac074ca4d/top+view+window+light+v3.png?format=1500w`}
-              alt="two wine bottles laying on a neutral background with shadows across them"
-              centerImageRef={centerImageRef}
-            />
-            <DraggableHeroImage
-              className="col-span-4 h-[43vw] max-h-[680px] min-h-[330px] overflow-hidden md:col-span-5 md:col-start-5"
-              src={`${imageBase}/196486b1-2ec7-447d-878a-c5d2327e0239/zinverness_scifi.jpg?format=1500w`}
-              alt="Colorful wine campaign artwork"
-              centerImageRef={centerImageRef}
-              isCenter
-            />
-            <DraggableHeroImage
-              className="col-span-4 h-[32vw] max-h-[560px] min-h-[240px] overflow-hidden md:col-span-3 md:col-start-11 md:-mr-12"
-              src={`${imageBase}/c0596f06-4a1b-4f22-a1be-03aa84ac7578/cairjn_web.jpg?format=1500w`}
-              alt="Screenshot of the Cairjn winery website."
-              centerImageRef={centerImageRef}
-            />
-          </div>
+          <DraggableHeroGallery items={heroMedia} />
           <a href="#about" className="mt-8 inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.12em] md:mt-10">
             Explore the studio <span aria-hidden="true">↓</span>
           </a>
         </section>
 
-        <section id="about" className="border-y border-black/80">
+        <AnimatedSectionRule />
+
+        <section id="about">
           <div className="mx-auto grid max-w-[1600px] gap-12 px-5 py-20 sm:px-8 md:grid-cols-12 md:gap-8 md:py-28 lg:px-12 lg:py-36">
             <div className="md:col-span-4">
               <p className="eyebrow">What we do</p>
@@ -271,14 +151,18 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="overflow-hidden border-b border-black/80 py-7 md:py-10" aria-label="Industries served">
+        <AnimatedSectionRule />
+
+        <section className="overflow-hidden py-7 md:py-10" aria-label="Industries served">
           <div className="marquee flex w-max whitespace-nowrap font-display text-[clamp(3.4rem,6.5vw,7rem)] leading-none tracking-[-0.045em]">
             <IndustrySequence />
             <IndustrySequence hidden />
           </div>
         </section>
 
-        <section id="services" className="mx-auto max-w-[1600px] px-5 py-20 sm:px-8 md:py-28 lg:px-12 lg:py-36">
+        <AnimatedSectionRule />
+
+        <section id="services" className="relative z-[30] mx-auto max-w-[1600px] px-5 py-20 sm:px-8 md:py-28 lg:px-12 lg:py-36">
           <div className="grid gap-10 md:grid-cols-12 md:gap-8">
             <p className="eyebrow md:col-span-3">Built around the brief</p>
             <p className="font-display text-[clamp(2.6rem,4.6vw,5rem)] leading-[1.01] tracking-[-0.035em] md:col-span-9">
@@ -287,22 +171,37 @@ export default function Home() {
           </div>
 
           <ol className="mt-20 grid border-l border-t border-black/80 sm:grid-cols-2 md:mt-28 lg:grid-cols-4">
-            {services.map((service) => (
-              <li key={service.title} className="service-card group flex min-h-[330px] flex-col border-b border-r border-black/80 p-5 transition-colors duration-300 hover:bg-black hover:text-[var(--paper)] md:min-h-[360px] md:p-6">
-                <div className="flex items-start justify-between">
-                  <span className="text-[11px] font-semibold tracking-[0.12em]">{service.number}</span>
-                  <span aria-hidden="true" className="service-mark h-12 w-12 rounded-full border border-current transition-transform duration-500 group-hover:rotate-45" />
-                </div>
-                <div className="mt-auto">
-                  <h2 className="font-display text-[30px] leading-[0.95] tracking-[-0.035em]">{service.title}</h2>
-                  <p className="mt-5 text-sm leading-[1.45] opacity-70 transition-opacity group-hover:opacity-90">{service.body}</p>
-                </div>
+            {services.map((service, index) => (
+              <li key={service.title} className="relative z-[31] min-h-[330px] border-b border-r border-black/80 md:min-h-[360px]">
+                <button
+                  type="button"
+                  className={`service-card group flex h-full min-h-[330px] w-full flex-col p-5 text-left transition-colors duration-300 md:min-h-[360px] md:p-6 ${activeServiceMedia?.index === index ? "bg-black text-[var(--paper)]" : "hover:bg-black hover:text-[var(--paper)] focus-visible:bg-black focus-visible:text-[var(--paper)]"}`}
+                  aria-pressed={activeServiceMedia?.index === index}
+                  onPointerEnter={(event) => activateServiceMedia(service, index, event.currentTarget)}
+                  onPointerLeave={(event) => {
+                    if (event.pointerType === "mouse") setActiveServiceMedia(null);
+                  }}
+                  onFocus={(event) => activateServiceMedia(service, index, event.currentTarget)}
+                  onBlur={() => setActiveServiceMedia(null)}
+                  onClick={(event) => activateServiceMedia(service, index, event.currentTarget)}
+                >
+                  <span className="flex items-start justify-between">
+                    <span className="text-[11px] font-semibold tracking-[0.12em]">{service.number}</span>
+                    <span aria-hidden="true" className="service-mark h-12 w-12 rounded-full border border-current transition-transform duration-500 group-hover:rotate-45" />
+                  </span>
+                  <span className="mt-auto">
+                    <span className="block font-display text-[30px] leading-[0.95] tracking-[-0.035em]">{service.title}</span>
+                    <span className="mt-5 block text-sm leading-[1.45] opacity-70 transition-opacity group-hover:opacity-90">{service.body}</span>
+                  </span>
+                </button>
               </li>
             ))}
           </ol>
         </section>
 
-        <section id="process" className="border-y border-black/80">
+        <AnimatedSectionRule />
+
+        <section id="process">
           <div className="mx-auto grid max-w-[1600px] md:grid-cols-2">
             <div className="relative min-h-[440px] overflow-hidden md:min-h-[760px]">
               <img className="absolute inset-0 h-full w-full object-cover" src={`${imageBase}/3a2a515e-bc8e-4b45-a393-3145f39336ed/dead-work.jpg?format=1500w`} alt="a room with a wood floor and concrete wall, across the floor there are books and leaning on the wall are framed designs" loading="lazy" decoding="async" />
@@ -324,14 +223,18 @@ export default function Home() {
           </div>
         </section>
 
+        <AnimatedSectionRule />
+
         <section className="mx-auto max-w-[1600px] px-5 py-20 sm:px-8 md:py-28 lg:px-12">
-          <div className="grid gap-8 border-b border-black/80 pb-16 md:grid-cols-12 md:pb-24">
+          <div className="grid gap-8 pb-16 md:grid-cols-12 md:pb-24">
             <p className="eyebrow md:col-span-3">A good fit</p>
             <p className="font-display text-[clamp(2.8rem,5.2vw,5.8rem)] leading-[0.95] tracking-[-0.04em] md:col-span-9">
               For ambitious consumer brands that value clarity, character, and a genuinely collaborative process.
             </p>
           </div>
         </section>
+
+        <AnimatedSectionRule />
       </main>
 
       <footer className="px-5 pb-6 sm:px-8 lg:px-12">
