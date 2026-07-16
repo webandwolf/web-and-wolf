@@ -9,10 +9,12 @@ const finalWordSpaceIndex = bodyTokens.length - 2;
 
 export default function WhatWeDoSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const previewStartedAtRef = useRef(0);
   const [revealProgress, setRevealProgress] = useState(0);
   const [revealedCharacters, setRevealedCharacters] = useState(0);
   const [isFlashing, setIsFlashing] = useState(false);
   const [isCycling, setIsCycling] = useState(false);
+  const [isBodyEngageable, setIsBodyEngageable] = useState(false);
   const [frameIndex, setFrameIndex] = useState(0);
 
   useEffect(() => {
@@ -79,7 +81,19 @@ export default function WhatWeDoSection() {
     }
   }, [isCycling, isFlashing]);
 
+  useEffect(() => {
+    if (revealedCharacters < whatWeDo.body.length) {
+      setIsBodyEngageable(false);
+      return;
+    }
+
+    const settleTimer = window.setTimeout(() => setIsBodyEngageable(true), 1200);
+    return () => window.clearTimeout(settleTimer);
+  }, [revealedCharacters]);
+
   const startPreview = () => {
+    if (isFlashing) return;
+    previewStartedAtRef.current = Date.now();
     setIsFlashing(true);
     setIsCycling(true);
   };
@@ -95,6 +109,16 @@ export default function WhatWeDoSection() {
     setIsCycling((current) => !current);
   };
 
+  const engageTrigger = (isEnabled = true) => {
+    if (!isEnabled) return;
+    if (isFlashing) {
+      if (Date.now() - previewStartedAtRef.current < 350) return;
+      toggleCycling();
+      return;
+    }
+    startPreview();
+  };
+
   const copyStyle = {
     "--copy-offset": `${revealProgress * 8}svh`,
   } as CSSProperties;
@@ -106,7 +130,13 @@ export default function WhatWeDoSection() {
       id="about"
       className={`what-we-do ${isFlashing ? "is-flashing" : ""}`}
     >
-      <div className="what-we-do__stage">
+      <div
+        className="what-we-do__stage"
+        onPointerLeave={stopPreview}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) stopPreview();
+        }}
+      >
         <div className="what-we-do__frame" aria-hidden="true">
           <img
             key={whatWeDo.frames[frameIndex]}
@@ -117,65 +147,90 @@ export default function WhatWeDoSection() {
         </div>
 
         <div className="what-we-do__copy" style={copyStyle}>
-          <p className="what-we-do__kicker">{whatWeDo.eyebrow}</p>
-          <h2>{whatWeDo.title}</h2>
-          <p className="what-we-do__body" aria-label={whatWeDo.body}>
-            {bodyTokens.map((token, tokenIndex) => {
-              const tokenOffset = characterOffset;
-              characterOffset += token.length;
+          <p className="what-we-do__kicker">
+            <button
+              type="button"
+              className="what-we-do__text-trigger"
+              onPointerEnter={startPreview}
+              onFocus={startPreview}
+              onClick={() => engageTrigger()}
+            >
+              {whatWeDo.eyebrow}
+            </button>
+          </p>
+          <h2>
+            <button
+              type="button"
+              className="what-we-do__text-trigger"
+              onPointerEnter={startPreview}
+              onFocus={startPreview}
+              onClick={() => engageTrigger()}
+            >
+              {whatWeDo.title}
+            </button>
+          </h2>
+          <p className="what-we-do__body">
+            <button
+              type="button"
+              className="what-we-do__body-trigger"
+              aria-label={whatWeDo.body}
+              disabled={!isBodyEngageable}
+              data-engageable={isBodyEngageable ? "true" : "false"}
+              onPointerEnter={startPreview}
+              onFocus={startPreview}
+              onClick={() => engageTrigger(isBodyEngageable)}
+            >
+              {bodyTokens.map((token, tokenIndex) => {
+                const tokenOffset = characterOffset;
+                characterOffset += token.length;
 
-              if (/^\s+$/.test(token)) {
+                if (/^\s+$/.test(token)) {
+                  return (
+                    <span key={`space-${tokenIndex}`} aria-hidden="true">
+                      {tokenIndex === finalWordSpaceIndex ? "\u00a0" : token}
+                    </span>
+                  );
+                }
+
                 return (
-                  <span key={`space-${tokenIndex}`} aria-hidden="true">
-                    {tokenIndex === finalWordSpaceIndex ? "\u00a0" : token}
+                  <span key={`word-${tokenIndex}`} className="what-we-do__word" aria-hidden="true">
+                    {Array.from(token).map((character, characterIndex) => {
+                      const index = tokenOffset + characterIndex;
+                      return (
+                        <span
+                          key={`${character}-${index}`}
+                          className={`what-we-do__character ${index < revealedCharacters ? "is-revealed" : ""}`}
+                          style={
+                            {
+                              "--char-drift": `${Math.sin(index * 1.71) * 10}px`,
+                              "--char-overshoot": `${Math.sin(index * 1.71) * -0.8}px`,
+                              "--char-rotation": `${Math.sin(index * 0.83) * 7}deg`,
+                              "--char-delay": `${(index % 7) * 22}ms`,
+                            } as CSSProperties
+                          }
+                        >
+                          {character}
+                        </span>
+                      );
+                    })}
                   </span>
                 );
-              }
-
-              return (
-                <span key={`word-${tokenIndex}`} className="what-we-do__word" aria-hidden="true">
-                  {Array.from(token).map((character, characterIndex) => {
-                    const index = tokenOffset + characterIndex;
-                    return (
-                      <span
-                        key={`${character}-${index}`}
-                        className={`what-we-do__character ${index < revealedCharacters ? "is-revealed" : ""}`}
-                        style={
-                          {
-                            "--char-drift": `${Math.sin(index * 1.71) * 10}px`,
-                            "--char-overshoot": `${Math.sin(index * 1.71) * -0.8}px`,
-                            "--char-rotation": `${Math.sin(index * 0.83) * 7}deg`,
-                            "--char-delay": `${(index % 7) * 22}ms`,
-                          } as CSSProperties
-                        }
-                      >
-                        {character}
-                      </span>
-                    );
-                  })}
-                </span>
-              );
-            })}
+              })}
+            </button>
           </p>
         </div>
 
-        <button
-          type="button"
-          className="what-we-do__interaction-zone"
-          aria-label={
-            !isFlashing
-              ? "Preview Web & Wolf work"
-              : isCycling
-                ? "Pause Web & Wolf work preview"
-                : "Resume Web & Wolf work preview"
-          }
-          aria-pressed={isFlashing && !isCycling}
-          onClick={toggleCycling}
-          onPointerEnter={startPreview}
-          onPointerLeave={stopPreview}
-          onFocus={startPreview}
-          onBlur={stopPreview}
-        />
+        {isFlashing ? (
+          <button
+            type="button"
+            className="what-we-do__interaction-zone"
+            aria-label={
+              isCycling ? "Pause Web & Wolf work preview" : "Resume Web & Wolf work preview"
+            }
+            aria-pressed={!isCycling}
+            onClick={toggleCycling}
+          />
+        ) : null}
       </div>
     </section>
   );
