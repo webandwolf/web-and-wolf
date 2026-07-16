@@ -12,6 +12,7 @@ export default function WhatWeDoSection() {
   const [revealProgress, setRevealProgress] = useState(0);
   const [revealedCharacters, setRevealedCharacters] = useState(0);
   const [isFlashing, setIsFlashing] = useState(false);
+  const [isCycling, setIsCycling] = useState(false);
   const [frameIndex, setFrameIndex] = useState(0);
 
   useEffect(() => {
@@ -69,15 +70,30 @@ export default function WhatWeDoSection() {
   }, []);
 
   useEffect(() => {
-    setFrameIndex(0);
-    if (isFlashing && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (isFlashing && isCycling && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const interval = window.setInterval(
         () => setFrameIndex((current) => (current + 1) % whatWeDo.frames.length),
         190,
       );
       return () => window.clearInterval(interval);
     }
-  }, [isFlashing]);
+  }, [isCycling, isFlashing]);
+
+  const startPreview = () => {
+    setIsFlashing(true);
+    setIsCycling(true);
+  };
+
+  const stopPreview = () => {
+    setIsFlashing(false);
+    setIsCycling(false);
+    setFrameIndex(0);
+  };
+
+  const toggleCycling = () => {
+    if (!isFlashing) return;
+    setIsCycling((current) => !current);
+  };
 
   const copyStyle = {
     "--copy-offset": `${revealProgress * 8}svh`,
@@ -146,11 +162,19 @@ export default function WhatWeDoSection() {
         <button
           type="button"
           className="what-we-do__interaction-zone"
-          aria-label="Preview Web & Wolf work"
-          onPointerEnter={() => setIsFlashing(true)}
-          onPointerLeave={() => setIsFlashing(false)}
-          onFocus={() => setIsFlashing(true)}
-          onBlur={() => setIsFlashing(false)}
+          aria-label={
+            !isFlashing
+              ? "Preview Web & Wolf work"
+              : isCycling
+                ? "Pause Web & Wolf work preview"
+                : "Resume Web & Wolf work preview"
+          }
+          aria-pressed={isFlashing && !isCycling}
+          onClick={toggleCycling}
+          onPointerEnter={startPreview}
+          onPointerLeave={stopPreview}
+          onFocus={startPreview}
+          onBlur={stopPreview}
         />
       </div>
     </section>
