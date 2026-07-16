@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import AnimatedSectionRule, { StraightSectionRule } from "../components/AnimatedSectionRule";
 import DraggableHeroGallery from "../components/DraggableHeroGallery";
 import ServiceMediaBackdrop from "../components/ServiceMediaBackdrop";
+import WhatWeDoSection from "../components/WhatWeDoSection";
 import type { ActiveServiceMedia } from "../components/ServiceMediaBackdrop";
 import { heroMedia, imageBase, industries, services } from "../content/siteContent";
 
@@ -86,7 +87,7 @@ export default function Home() {
         Skip to content
       </a>
 
-      <header className="pointer-events-none sticky top-3 z-[100] px-3 sm:px-4 lg:top-4 lg:px-5">
+      <header className="pointer-events-none sticky top-4 z-[100] px-3 sm:px-4 lg:top-5 lg:px-5">
         <div ref={navRef} className="nav-shell pointer-events-auto mx-auto flex h-[68px] max-w-[1600px] items-center justify-between border border-black/80 px-5 md:px-8 lg:px-10">
           <a href="#top" className="font-display text-[29px] leading-none tracking-[-0.04em]" aria-label="Web and Wolf home">
             Web &amp; Wolf
@@ -132,24 +133,7 @@ export default function Home() {
 
         <AnimatedSectionRule />
 
-        <section id="about">
-          <div className="mx-auto grid max-w-[1600px] gap-12 px-5 py-20 sm:px-8 md:grid-cols-12 md:gap-8 md:py-28 lg:px-12 lg:py-36">
-            <div className="md:col-span-4">
-              <p className="eyebrow">What we do</p>
-              <p className="mt-12 max-w-xs text-sm font-medium leading-[1.45] md:mt-24">
-                Everything, but only for the right clients.
-              </p>
-              <p className="mt-5 max-w-sm text-sm leading-[1.45] text-black/70">
-                Our industry expertise allows us to provide you with novel, memorable approaches to design, branding, and marketing while still being practical. We can work within almost any constraint—except one. You have to trust us. In exchange, we will always explain the reasoning behind our proposed creative directions.
-              </p>
-            </div>
-            <div className="md:col-span-8">
-              <div className="aspect-[4/3] overflow-hidden bg-black">
-                <img className="h-full w-full object-cover" src={`${imageBase}/44cde88b-695e-42a3-bcd7-941321def397/w%26wclips.gif?format=1500w`} alt="Fast-moving slideshow of a dozen different design and marketing projects completed by Web & Wolf." loading="lazy" decoding="async" />
-              </div>
-            </div>
-          </div>
-        </section>
+        <WhatWeDoSection />
 
         <AnimatedSectionRule />
 

@@ -59,6 +59,16 @@ export const industries = [
   "Personal Care",
 ] as const;
 
+export const whatWeDo = {
+  eyebrow: "What we do",
+  title: "Everything, but only for the right clients.",
+  body: "Our industry expertise allows us to provide you with novel, memorable approaches to design, branding, and marketing while still being practical. We can work within almost any constraint—except one. You have to trust us. In exchange, we will always explain the reasoning behind our proposed creative directions.",
+  frames: Array.from(
+    { length: 20 },
+    (_, index) => `/images/what-we-do/frame-${String(index + 1).padStart(2, "0")}.webp`,
+  ),
+} as const;
+
 export const services = [
   {
     number: "01",
@@ -91,7 +101,7 @@ export const services = [
     media: [
       {
         kind: "image",
-        src: `${imageBase}/44cde88b-695e-42a3-bcd7-941321def397/w%26wclips.gif?format=1500w`,
+        src: "/images/what-we-do/frame-19.webp",
         alt: "Web & Wolf campaign work",
       },
     ] satisfies readonly MediaAsset[],
@@ -136,9 +146,11 @@ export const services = [
     media: [
       {
         kind: "image",
-        src: `${imageBase}/44cde88b-695e-42a3-bcd7-941321def397/w%26wclips.gif?format=1500w`,
+        src: "/images/what-we-do/frame-18.webp",
         alt: "Web & Wolf advertising campaign work",
       },
+      { kind: "image", src: "/images/what-we-do/frame-19.webp", alt: "Retail advertising campaign" },
+      { kind: "image", src: "/images/what-we-do/frame-20.webp", alt: "Branded promotional packaging" },
       { kind: "image", src: "/images/hero/decroux-window-light.webp", alt: "Decroux promotional imagery" },
     ] satisfies readonly MediaAsset[],
   },

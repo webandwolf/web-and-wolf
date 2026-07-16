@@ -131,7 +131,7 @@ export default function DraggableHeroGallery({ items }: { items: readonly HeroMe
   const placementCounts = new Map<HeroMediaItem["placement"], number>();
 
   return (
-    <div className="hero-images relative z-0 mt-5 grid grid-cols-12 items-end gap-3 md:-mt-2 md:gap-6">
+    <div className="hero-images relative z-0 mt-5 grid grid-cols-12 items-end gap-3 md:-mt-[clamp(5rem,10vw,9.5rem)] md:gap-6">
       {items.map((item) => {
         const stackIndex = placementCounts.get(item.placement) ?? 0;
         placementCounts.set(item.placement, stackIndex + 1);

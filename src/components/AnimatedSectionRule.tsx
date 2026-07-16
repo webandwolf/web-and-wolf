@@ -4,9 +4,16 @@ type AnimatedSectionRuleProps = {
   mode?: "scroll" | "continuous";
 };
 
+const createWavePath = (intensity: number) => {
+  const offset = Number((intensity * 1.5).toFixed(3));
+  const reverseOffset = -offset;
+  return `M0,2 c5,0 5,${offset} 10,${offset} s5,${reverseOffset} 10,${reverseOffset} c5,0 5,${offset} 10,${offset} s5,${reverseOffset} 10,${reverseOffset}`;
+};
+
 export default function AnimatedSectionRule({ mode = "scroll" }: AnimatedSectionRuleProps) {
   const ruleRef = useRef<HTMLDivElement | null>(null);
   const patternRef = useRef<SVGPatternElement | null>(null);
+  const pathRef = useRef<SVGPathElement | null>(null);
   const patternId = `section-wave-${useId().replaceAll(":", "")}`;
   const [isVisible, setIsVisible] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -32,19 +39,53 @@ export default function AnimatedSectionRule({ mode = "scroll" }: AnimatedSection
     if (mode !== "scroll" || reduceMotion) return;
 
     let animationFrame = 0;
-    const updateFromScroll = () => {
-      const phase = ((window.scrollY * 0.34) % 20 + 20) % 20;
-      patternRef.current?.setAttribute("x", `${-phase}`);
-      animationFrame = 0;
-    };
-    const requestUpdate = () => {
-      if (!animationFrame) animationFrame = window.requestAnimationFrame(updateFromScroll);
+    let settleTimer = 0;
+    let currentIntensity = 0;
+    let targetIntensity = 0;
+    let lastScrollY = window.scrollY;
+    let lastScrollTime = performance.now();
+
+    const renderWave = () => {
+      currentIntensity += (targetIntensity - currentIntensity) * 0.19;
+      pathRef.current?.setAttribute("d", createWavePath(currentIntensity));
+      if (Math.abs(targetIntensity - currentIntensity) > 0.004) {
+        animationFrame = window.requestAnimationFrame(renderWave);
+      } else {
+        currentIntensity = targetIntensity;
+        pathRef.current?.setAttribute("d", createWavePath(currentIntensity));
+        animationFrame = 0;
+      }
     };
 
-    updateFromScroll();
-    window.addEventListener("scroll", requestUpdate, { passive: true });
+    const requestWaveRender = () => {
+      if (!animationFrame) animationFrame = window.requestAnimationFrame(renderWave);
+    };
+
+    const updateFromScroll = () => {
+      const now = performance.now();
+      const scrollY = window.scrollY;
+      const distance = Math.abs(scrollY - lastScrollY);
+      const elapsed = Math.max(16, now - lastScrollTime);
+      const velocity = distance / elapsed;
+      const phase = ((window.scrollY * 0.34) % 20 + 20) % 20;
+      patternRef.current?.setAttribute("x", `${-phase}`);
+      targetIntensity = Math.min(1, Math.max(0.22, velocity * 2.8));
+      lastScrollY = scrollY;
+      lastScrollTime = now;
+      requestWaveRender();
+
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(() => {
+        targetIntensity = 0;
+        requestWaveRender();
+      }, 110);
+    };
+
+    pathRef.current?.setAttribute("d", createWavePath(0));
+    window.addEventListener("scroll", updateFromScroll, { passive: true });
     return () => {
-      window.removeEventListener("scroll", requestUpdate);
+      window.removeEventListener("scroll", updateFromScroll);
+      window.clearTimeout(settleTimer);
       if (animationFrame) window.cancelAnimationFrame(animationFrame);
     };
   }, [mode, reduceMotion]);
@@ -58,7 +99,8 @@ export default function AnimatedSectionRule({ mode = "scroll" }: AnimatedSection
               <animate attributeName="x" from="-20" to="0" dur="0.3s" repeatCount="indefinite" />
             ) : null}
             <path
-              d="M0,0.5 c5,0 5,3 10,3 s5,-3 10,-3 c5,0 5,3 10,3 s5,-3 10,-3"
+              ref={pathRef}
+              d={createWavePath(mode === "continuous" ? 1 : 0)}
               fill="none"
               stroke="currentColor"
               strokeWidth="1"
