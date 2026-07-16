@@ -60,7 +60,7 @@ export const industries = [
 ] as const;
 
 export const whatWeDo = {
-  eyebrow: "What we do",
+  eyebrow: "What We Do",
   title: "Everything, but only for the right clients.",
   body: "Our industry expertise allows us to provide you with novel, memorable approaches to design, branding, and marketing while still being practical. We can work within almost any constraint—except one. You have to trust us. In exchange, we will always explain the reasoning behind our proposed creative directions.",
   frames: Array.from(

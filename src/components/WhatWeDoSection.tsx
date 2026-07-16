@@ -71,7 +71,7 @@ export default function WhatWeDoSection() {
     if (isFlashing && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const interval = window.setInterval(
         () => setFrameIndex((current) => (current + 1) % whatWeDo.frames.length),
-        95,
+        190,
       );
       return () => window.clearInterval(interval);
     }
@@ -80,6 +80,7 @@ export default function WhatWeDoSection() {
   const copyStyle = {
     "--copy-offset": `${revealProgress * 8}svh`,
   } as CSSProperties;
+  let characterOffset = 0;
 
   return (
     <section
@@ -98,26 +99,41 @@ export default function WhatWeDoSection() {
         </div>
 
         <div className="what-we-do__copy" style={copyStyle}>
-          <p className="sr-only">{whatWeDo.eyebrow}</p>
+          <p className="what-we-do__kicker">{whatWeDo.eyebrow}</p>
           <h2>{whatWeDo.title}</h2>
           <p className="what-we-do__body" aria-label={whatWeDo.body}>
-            {Array.from(whatWeDo.body).map((character, index) => (
-              <span
-                key={`${character}-${index}`}
-                aria-hidden="true"
-                className={`what-we-do__character ${index < revealedCharacters ? "is-revealed" : ""}`}
-                style={
-                  {
-                    "--char-drift": `${Math.sin(index * 1.71) * 10}px`,
-                    "--char-overshoot": `${Math.sin(index * 1.71) * -0.8}px`,
-                    "--char-rotation": `${Math.sin(index * 0.83) * 7}deg`,
-                    "--char-delay": `${(index % 7) * 11}ms`,
-                  } as CSSProperties
-                }
-              >
-                {character === " " ? "\u00a0" : character}
-              </span>
-            ))}
+            {whatWeDo.body.split(/(\s+)/).map((token, tokenIndex) => {
+              const tokenOffset = characterOffset;
+              characterOffset += token.length;
+
+              if (/^\s+$/.test(token)) {
+                return <span key={`space-${tokenIndex}`} aria-hidden="true">{token}</span>;
+              }
+
+              return (
+                <span key={`word-${tokenIndex}`} className="what-we-do__word" aria-hidden="true">
+                  {Array.from(token).map((character, characterIndex) => {
+                    const index = tokenOffset + characterIndex;
+                    return (
+                      <span
+                        key={`${character}-${index}`}
+                        className={`what-we-do__character ${index < revealedCharacters ? "is-revealed" : ""}`}
+                        style={
+                          {
+                            "--char-drift": `${Math.sin(index * 1.71) * 10}px`,
+                            "--char-overshoot": `${Math.sin(index * 1.71) * -0.8}px`,
+                            "--char-rotation": `${Math.sin(index * 0.83) * 7}deg`,
+                            "--char-delay": `${(index % 7) * 22}ms`,
+                          } as CSSProperties
+                        }
+                      >
+                        {character}
+                      </span>
+                    );
+                  })}
+                </span>
+              );
+            })}
           </p>
         </div>
 

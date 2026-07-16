@@ -44,6 +44,7 @@
 
 html {
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
   background: var(--paper);
 }
 
@@ -53,6 +54,22 @@ body {
   color: var(--ink);
   font-family: var(--font-sans), Arial, sans-serif;
   text-rendering: optimizeLegibility;
+}
+
+* {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+
+html.service-media-open,
+html.service-media-open body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+html.service-media-open {
+  scroll-behavior: auto;
 }
 
 ::selection {
@@ -124,6 +141,7 @@ button {
 }
 
 .nav-shell::after {
+  inset: -2px -1px -1px;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.68' numOctaves='5' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.78'/%3E%3C/svg%3E");
   background-size: 180px 90px;
   filter: contrast(155%) brightness(112%);
@@ -228,8 +246,8 @@ button {
   left: 50%;
   top: 50%;
   z-index: 60;
-  width: 108vw;
-  height: min(88vh, 980px);
+  width: 75.6vw;
+  height: min(61.6vh, 686px);
   overflow: hidden;
   pointer-events: none;
   background: #111;
@@ -300,7 +318,7 @@ button {
 
 .what-we-do {
   position: relative;
-  min-height: 220svh;
+  min-height: 340svh;
 }
 
 .what-we-do__stage {
@@ -322,7 +340,7 @@ button {
   background: #111;
   opacity: 0;
   transform: translate(-50%, -50%) scale(0.965) rotate(-0.35deg);
-  transition: opacity 120ms linear, transform 260ms cubic-bezier(0.2, 0.75, 0.2, 1);
+  transition: opacity 240ms linear, transform 520ms cubic-bezier(0.2, 0.75, 0.2, 1);
 }
 
 .what-we-do.is-flashing .what-we-do__frame {
@@ -334,7 +352,7 @@ button {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  animation: what-we-do-frame-in 95ms steps(2, end) both;
+  animation: what-we-do-frame-in 190ms steps(2, end) both;
 }
 
 .what-we-do__copy {
@@ -352,6 +370,14 @@ button {
 .what-we-do.is-flashing .what-we-do__copy {
   color: white;
   mix-blend-mode: difference;
+}
+
+.what-we-do__kicker {
+  margin: 0 0 clamp(1rem, 2.5vh, 1.75rem);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .what-we-do__copy h2 {
@@ -374,6 +400,11 @@ button {
   transform: translateX(-50%);
 }
 
+.what-we-do__word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
 .what-we-do__character {
   display: inline-block;
   opacity: 0;
@@ -382,7 +413,7 @@ button {
 }
 
 .what-we-do__character.is-revealed {
-  animation: what-we-do-character-settle 520ms cubic-bezier(0.16, 0.75, 0.2, 1) var(--char-delay) both;
+  animation: what-we-do-character-settle 1040ms cubic-bezier(0.16, 0.75, 0.2, 1) var(--char-delay) both;
 }
 
 .what-we-do__interaction-zone {
@@ -535,12 +566,12 @@ button {
   }
 
   .service-media-backdrop {
-    width: 112vw;
-    height: 78vh;
+    width: 78.4vw;
+    height: 54.6vh;
   }
 
   .what-we-do {
-    min-height: 195svh;
+    min-height: 290svh;
   }
 
   .what-we-do__copy {

@@ -24,6 +24,7 @@ function IndustrySequence({ hidden = false }: { hidden?: boolean }) {
 export default function Home() {
   const navRef = useRef<HTMLDivElement | null>(null);
   const [activeServiceMedia, setActiveServiceMedia] = useState<ActiveServiceMedia | null>(null);
+  const isServiceMediaActive = activeServiceMedia !== null;
 
   const activateServiceMedia = (
     service: (typeof services)[number],
@@ -77,6 +78,39 @@ export default function Home() {
       if (animationFrame) window.cancelAnimationFrame(animationFrame);
     };
   }, []);
+
+  useEffect(() => {
+    if (!isServiceMediaActive) return;
+
+    const lockedScrollY = window.scrollY;
+    const preventScroll = (event: Event) => event.preventDefault();
+    const restoreScrollPosition = () => {
+      if (Math.abs(window.scrollY - lockedScrollY) > 0.5) {
+        window.scrollTo(0, lockedScrollY);
+      }
+    };
+    const preventScrollKeys = (event: KeyboardEvent) => {
+      if (event.key === " " && (event.target as HTMLElement | null)?.closest("button")) return;
+      if (["ArrowDown", "ArrowUp", "End", "Home", "PageDown", "PageUp", " "].includes(event.key)) {
+        event.preventDefault();
+      }
+    };
+
+    document.documentElement.classList.add("service-media-open");
+    window.addEventListener("wheel", preventScroll, { passive: false });
+    window.addEventListener("touchmove", preventScroll, { passive: false });
+    window.addEventListener("scroll", restoreScrollPosition, { passive: true });
+    document.addEventListener("keydown", preventScrollKeys);
+
+    return () => {
+      document.documentElement.classList.remove("service-media-open");
+      window.removeEventListener("wheel", preventScroll);
+      window.removeEventListener("touchmove", preventScroll);
+      window.removeEventListener("scroll", restoreScrollPosition);
+      document.removeEventListener("keydown", preventScrollKeys);
+      restoreScrollPosition();
+    };
+  }, [isServiceMediaActive]);
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[var(--paper)] text-[var(--ink)]">
