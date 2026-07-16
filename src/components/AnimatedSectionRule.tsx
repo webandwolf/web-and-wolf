@@ -4,10 +4,10 @@ type AnimatedSectionRuleProps = {
   mode?: "scroll" | "continuous";
 };
 
-const createWavePath = (intensity: number) => {
-  const offset = Number((intensity * 1.5).toFixed(3));
+const createWavePath = (intensity: number, maximumAmplitude = 3.1) => {
+  const offset = Number((intensity * maximumAmplitude).toFixed(3));
   const reverseOffset = -offset;
-  return `M0,2 c5,0 5,${offset} 10,${offset} s5,${reverseOffset} 10,${reverseOffset} c5,0 5,${offset} 10,${offset} s5,${reverseOffset} 10,${reverseOffset}`;
+  return `M0,4 c5,0 5,${offset} 10,${offset} s5,${reverseOffset} 10,${reverseOffset} c5,0 5,${offset} 10,${offset} s5,${reverseOffset} 10,${reverseOffset}`;
 };
 
 export default function AnimatedSectionRule({ mode = "scroll" }: AnimatedSectionRuleProps) {
@@ -92,15 +92,15 @@ export default function AnimatedSectionRule({ mode = "scroll" }: AnimatedSection
 
   return (
     <div ref={ruleRef} className="section-rule" aria-hidden="true">
-      <svg width="100%" height="5" focusable="false">
+      <svg width="100%" height="9" focusable="false">
         <defs>
-          <pattern ref={patternRef} id={patternId} width="20" height="4" patternUnits="userSpaceOnUse">
+          <pattern ref={patternRef} id={patternId} width="20" height="8" patternUnits="userSpaceOnUse">
             {mode === "continuous" && isVisible && !reduceMotion ? (
               <animate attributeName="x" from="-20" to="0" dur="0.3s" repeatCount="indefinite" />
             ) : null}
             <path
               ref={pathRef}
-              d={createWavePath(mode === "continuous" ? 1 : 0)}
+              d={createWavePath(mode === "continuous" ? 1 : 0, mode === "scroll" ? 3.1 : 1.5)}
               fill="none"
               stroke="currentColor"
               strokeWidth="1"
@@ -108,7 +108,7 @@ export default function AnimatedSectionRule({ mode = "scroll" }: AnimatedSection
             />
           </pattern>
         </defs>
-        <rect width="100%" height="4" fill={`url(#${patternId})`} />
+        <rect width="100%" height="8" fill={`url(#${patternId})`} />
       </svg>
     </div>
   );
