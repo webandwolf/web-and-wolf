@@ -4,6 +4,8 @@ import { whatWeDo } from "../content/siteContent";
 
 const clamp = (value: number, minimum = 0, maximum = 1) =>
   Math.min(maximum, Math.max(minimum, value));
+const bodyTokens = whatWeDo.body.split(/(\s+)/);
+const finalWordSpaceIndex = bodyTokens.length - 2;
 
 export default function WhatWeDoSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -102,12 +104,16 @@ export default function WhatWeDoSection() {
           <p className="what-we-do__kicker">{whatWeDo.eyebrow}</p>
           <h2>{whatWeDo.title}</h2>
           <p className="what-we-do__body" aria-label={whatWeDo.body}>
-            {whatWeDo.body.split(/(\s+)/).map((token, tokenIndex) => {
+            {bodyTokens.map((token, tokenIndex) => {
               const tokenOffset = characterOffset;
               characterOffset += token.length;
 
               if (/^\s+$/.test(token)) {
-                return <span key={`space-${tokenIndex}`} aria-hidden="true">{token}</span>;
+                return (
+                  <span key={`space-${tokenIndex}`} aria-hidden="true">
+                    {tokenIndex === finalWordSpaceIndex ? "\u00a0" : token}
+                  </span>
+                );
               }
 
               return (
