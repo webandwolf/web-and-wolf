@@ -27,10 +27,23 @@
 :root {
   --paper: #f2f0ec;
   --ink: #0b0b0b;
+  --ink-muted: rgb(11 11 11 / 0.65);
+  --line-strong: rgb(11 11 11 / 0.8);
+  --shadow-soft: rgb(0 0 0 / 0.08);
+  --shadow-strong: rgb(0 0 0 / 0.22);
   --font-display: "Instrument Serif";
   --font-sans: "Inter Tight";
   --viewport-inset-x: 0.75rem;
   --viewport-inset-y: 1rem;
+}
+
+html[data-theme="dark"] {
+  --paper: #0d0e0f;
+  --ink: #f2f0ec;
+  --ink-muted: rgb(242 240 236 / 0.68);
+  --line-strong: rgb(242 240 236 / 0.78);
+  --shadow-soft: rgb(0 0 0 / 0.3);
+  --shadow-strong: rgb(0 0 0 / 0.58);
 }
 
 @theme inline {
@@ -56,6 +69,7 @@ body {
   color: var(--ink);
   font-family: var(--font-sans), Arial, sans-serif;
   text-rendering: optimizeLegibility;
+  transition: background-color 260ms ease, color 260ms ease;
 }
 
 * {
@@ -108,7 +122,7 @@ button {
   isolation: isolate;
   overflow: hidden;
   background: var(--paper);
-  box-shadow: 0 8px 30px rgb(0 0 0 / 0.08);
+  box-shadow: 0 8px 30px var(--shadow-soft);
 }
 
 .nav-shell::before,
@@ -231,7 +245,7 @@ button {
 }
 
 .draggable-hero-image.is-dragging {
-  box-shadow: 0 28px 75px rgb(0 0 0 / 0.22);
+  box-shadow: 0 28px 75px var(--shadow-strong);
   transition: box-shadow 180ms ease;
 }
 
@@ -292,14 +306,14 @@ button {
 .straight-section-rule {
   width: 100%;
   height: 1px;
-  background: rgb(0 0 0 / 0.8);
+  background: var(--line-strong);
 }
 
 .section-rule {
   width: 100%;
   height: 9px;
   overflow: hidden;
-  color: rgb(0 0 0 / 0.8);
+  color: var(--line-strong);
   line-height: 0;
   background: transparent;
 }
@@ -376,6 +390,11 @@ button {
   mix-blend-mode: difference;
 }
 
+.what-we-do.is-paused .what-we-do__copy {
+  color: white;
+  mix-blend-mode: normal;
+}
+
 .what-we-do__kicker {
   margin: 0 0 clamp(1rem, 2.5vh, 1.75rem);
   font-size: 0.7rem;
@@ -394,6 +413,7 @@ button {
   font: inherit;
   letter-spacing: inherit;
   line-height: inherit;
+  text-transform: inherit;
   cursor: crosshair;
 }
 
@@ -410,6 +430,120 @@ button {
   font-size: clamp(2.9rem, 6vw, 6.8rem);
   line-height: 0.91;
   letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+
+.theme-toggle {
+  display: inline-grid;
+  width: 1.7rem;
+  height: 1.7rem;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.theme-toggle:hover {
+  background: var(--ink);
+  color: var(--paper);
+  transform: rotate(12deg);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.theme-toggle svg {
+  width: 0.92rem;
+  height: 0.92rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.65;
+}
+
+.legal-page {
+  padding: clamp(5rem, 12vw, 11rem) clamp(1.25rem, 4vw, 4.5rem) clamp(5rem, 10vw, 9rem);
+}
+
+.legal-document {
+  width: min(100%, 1600px);
+  margin: 0 auto;
+}
+
+.legal-document__header {
+  display: grid;
+  gap: 2.25rem;
+  padding-bottom: clamp(3rem, 7vw, 6rem);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.legal-document__header h1 {
+  max-width: 12ch;
+  margin: 0;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(4.5rem, 11vw, 11rem);
+  font-weight: 400;
+  line-height: 0.78;
+  letter-spacing: -0.055em;
+}
+
+.legal-document__content {
+  width: min(100%, 74ch);
+  margin-left: auto;
+  padding-top: clamp(3rem, 7vw, 6rem);
+  font-size: clamp(1rem, 1.35vw, 1.16rem);
+  line-height: 1.62;
+}
+
+.legal-document__content p,
+.legal-document__content ol,
+.legal-document__content ul {
+  margin: 0 0 1.35em;
+}
+
+.legal-document__content h2 {
+  margin: clamp(4rem, 8vw, 7rem) 0 1.1rem;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(2.5rem, 5vw, 4.75rem);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+
+.legal-document__content h3 {
+  margin: 3.25rem 0 1rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.legal-document__content ol,
+.legal-document__content ul {
+  padding-left: 1.4em;
+}
+
+.legal-document__content li {
+  padding-left: 0.35em;
+  margin-bottom: 0.8em;
+}
+
+.legal-document__content a {
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+
+.legal-document__content strong {
+  font-weight: 600;
 }
 
 .what-we-do__body {

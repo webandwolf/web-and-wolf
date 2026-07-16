@@ -128,7 +128,7 @@ export default function WhatWeDoSection() {
     <section
       ref={sectionRef}
       id="about"
-      className={`what-we-do ${isFlashing ? "is-flashing" : ""}`}
+      className={`what-we-do ${isFlashing ? "is-flashing" : ""} ${isFlashing && !isCycling ? "is-paused" : ""}`}
     >
       <div
         className="what-we-do__stage"

@@ -7,7 +7,7 @@ export default function NotFoundPage() {
       <h1 className="mt-8 max-w-3xl font-display text-[clamp(4rem,10vw,9rem)] leading-[0.82] tracking-[-0.055em]">
         This page is still taking shape.
       </h1>
-      <Link className="mt-10 border border-black px-6 py-4 text-xs font-semibold uppercase tracking-[0.08em]" to="/">
+      <Link className="mt-10 border border-[var(--ink)] px-6 py-4 text-xs font-semibold uppercase tracking-[0.08em]" to="/">
         Return home
       </Link>
     </main>

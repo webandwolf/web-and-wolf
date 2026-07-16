@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import AnimatedSectionRule, { StraightSectionRule } from "../components/AnimatedSectionRule";
 import DraggableHeroGallery from "../components/DraggableHeroGallery";
 import ServiceMediaBackdrop from "../components/ServiceMediaBackdrop";
+import SiteFooter from "../components/SiteFooter";
+import SiteHeader from "../components/SiteHeader";
 import WhatWeDoSection from "../components/WhatWeDoSection";
 import type { ActiveServiceMedia } from "../components/ServiceMediaBackdrop";
 import { heroMedia, imageBase, industries, services } from "../content/siteContent";
-
-const Arrow = () => <span aria-hidden="true">↗</span>;
 
 function IndustrySequence({ hidden = false }: { hidden?: boolean }) {
   return (
@@ -22,7 +22,6 @@ function IndustrySequence({ hidden = false }: { hidden?: boolean }) {
 }
 
 export default function Home() {
-  const navRef = useRef<HTMLDivElement | null>(null);
   const [activeServiceMedia, setActiveServiceMedia] = useState<ActiveServiceMedia | null>(null);
   const isServiceMediaActive = activeServiceMedia !== null;
 
@@ -43,41 +42,6 @@ export default function Home() {
       rotation: index % 2 === 0 ? -0.65 : 0.65,
     });
   };
-
-  useEffect(() => {
-    let animationFrame = 0;
-
-    const updateNavigation = () => {
-      const navigation = navRef.current;
-      if (!navigation) return;
-
-      const scrollY = window.scrollY;
-      const strength = Math.min(1, scrollY / 120);
-      const colorPhase = scrollY * 0.012;
-      const horizontalPhase = scrollY * 0.0075;
-      navigation.dataset.scrolled = scrollY > 2 ? "true" : "false";
-      navigation.style.setProperty("--gradient-strength", strength.toFixed(3));
-      navigation.style.setProperty("--gradient-shift-x", `${Math.sin(horizontalPhase) * 78}px`);
-      navigation.style.setProperty("--gradient-shift-y", `${Math.sin(horizontalPhase * 0.53 + 0.8) * 5}px`);
-      navigation.style.setProperty("--gradient-a", `hsl(${338 + Math.sin(colorPhase) * 12} 100% 61%)`);
-      navigation.style.setProperty("--gradient-b", `hsl(${46 + Math.cos(colorPhase * 0.87) * 10} 100% 64%)`);
-      navigation.style.setProperty("--gradient-c", `hsl(${184 + Math.sin(colorPhase * 0.72 + 1.2) * 14} 94% 54%)`);
-      navigation.style.setProperty("--gradient-d", `hsl(${232 + Math.cos(colorPhase * 0.64 + 0.8) * 16} 94% 58%)`);
-      navigation.style.setProperty("--gradient-e", `hsl(${70 + Math.sin(colorPhase * 0.55 + 2.1) * 8} 96% 72%)`);
-      animationFrame = 0;
-    };
-
-    const requestNavigationUpdate = () => {
-      if (!animationFrame) animationFrame = window.requestAnimationFrame(updateNavigation);
-    };
-
-    updateNavigation();
-    window.addEventListener("scroll", requestNavigationUpdate, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", requestNavigationUpdate);
-      if (animationFrame) window.cancelAnimationFrame(animationFrame);
-    };
-  }, []);
 
   useEffect(() => {
     if (!isServiceMediaActive) return;
@@ -116,32 +80,12 @@ export default function Home() {
     <div className="min-h-screen overflow-x-clip bg-[var(--paper)] text-[var(--ink)]">
       <a
         href="#main"
-        className="fixed left-4 top-4 z-[100] -translate-y-24 rounded-full bg-black px-4 py-2 text-sm text-white transition-transform focus:translate-y-0"
+        className="fixed left-4 top-4 z-[100] -translate-y-24 rounded-full bg-[var(--ink)] px-4 py-2 text-sm text-[var(--paper)] transition-transform focus:translate-y-0"
       >
         Skip to content
       </a>
 
-      <header className="pointer-events-none sticky top-4 z-[100] px-3 sm:px-4 lg:top-5 lg:px-5">
-        <div ref={navRef} className="nav-shell pointer-events-auto mx-auto flex h-[68px] max-w-[1600px] items-center justify-between border border-black/80 px-5 md:px-8 lg:px-10">
-          <a href="#top" className="font-display text-[29px] leading-none tracking-[-0.04em]" aria-label="Web and Wolf home">
-            Web &amp; Wolf
-          </a>
-          <nav aria-label="Primary navigation" className="flex items-center gap-3 md:gap-8">
-            <a className="hidden text-[12px] font-medium uppercase tracking-[0.08em] transition-opacity hover:opacity-55 md:block" href="#services">
-              <span className="nav-link-label">Services</span>
-            </a>
-            <a className="hidden text-[12px] font-medium uppercase tracking-[0.08em] transition-opacity hover:opacity-55 md:block" href="#process">
-              <span className="nav-link-label">Process</span>
-            </a>
-            <a
-              className="group inline-flex min-h-11 items-center gap-3 rounded-full border border-black px-4 text-[12px] font-medium uppercase tracking-[0.06em] transition-colors hover:bg-black hover:text-white md:px-6"
-              href="mailto:hello@webandwolf.com?subject=Estimate%20Request"
-            >
-              <span className="nav-button-content">Start a Project <span className="inline-block transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"><Arrow /></span></span>
-            </a>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader />
 
       <ServiceMediaBackdrop active={activeServiceMedia} />
 
@@ -188,11 +132,11 @@ export default function Home() {
             </p>
           </div>
 
-          <ol className="mt-20 grid border-l border-t border-black/80 sm:grid-cols-2 md:mt-28 lg:grid-cols-4">
+          <ol className="mt-20 grid border-l border-t border-[var(--line-strong)] sm:grid-cols-2 md:mt-28 lg:grid-cols-4">
             {services.map((service, index) => (
-              <li key={service.title} className={`relative min-h-[330px] border-b border-r border-black/80 md:min-h-[360px] ${activeServiceMedia?.index === index ? "z-[70]" : "z-0"}`}>
+              <li key={service.title} className={`relative min-h-[330px] border-b border-r border-[var(--line-strong)] md:min-h-[360px] ${activeServiceMedia?.index === index ? "z-[70]" : "z-0"}`}>
                 <div
-                  className={`service-card group relative flex h-full min-h-[330px] w-full cursor-pointer flex-col p-5 text-left transition-colors duration-300 md:min-h-[360px] md:p-6 ${activeServiceMedia?.index === index ? "is-active bg-black text-[var(--paper)]" : "hover:bg-black hover:text-[var(--paper)] focus-within:bg-black focus-within:text-[var(--paper)]"}`}
+                  className={`service-card group relative flex h-full min-h-[330px] w-full cursor-pointer flex-col p-5 text-left transition-colors duration-300 md:min-h-[360px] md:p-6 ${activeServiceMedia?.index === index ? "is-active bg-[var(--ink)] text-[var(--paper)]" : "hover:bg-[var(--ink)] hover:text-[var(--paper)] focus-within:bg-[var(--ink)] focus-within:text-[var(--paper)]"}`}
                   onPointerEnter={(event) => activateServiceMedia(service, index, event.currentTarget)}
                   onPointerLeave={(event) => {
                     if (event.pointerType === "mouse") setActiveServiceMedia(null);
@@ -248,7 +192,7 @@ export default function Home() {
                 <p>
                   To produce the best results, it's important that we work together in a partnership. If we took on the exploration of what your brand is about, and then came back and asked you to choose which design would perform best—that’s not a great use of our strengths.
                 </p>
-                <p className="text-black/65">
+                <p className="text-[var(--ink-muted)]">
                   Clients have the greatest insights early in the creative process, at the concept stage, so that’s where we bring you in. We’ll strategize with you, and from that strategy, dive into market segment research, design, and planning.
                 </p>
               </div>
@@ -270,27 +214,7 @@ export default function Home() {
         <AnimatedSectionRule />
       </main>
 
-      <footer className="px-5 pb-6 sm:px-8 lg:px-12">
-        <div className="mx-auto max-w-[1600px]">
-          <div className="flex min-h-[64vh] flex-col items-center justify-center py-20 text-center">
-            <p className="eyebrow mb-10">Ready when you are</p>
-            <h2 className="max-w-[1100px] font-display text-[clamp(4.5rem,10vw,10rem)] leading-[0.78] tracking-[-0.055em]">You’ll know us by our work.</h2>
-            <a className="group mt-12 inline-flex min-h-14 items-center gap-4 rounded-full border border-black px-7 text-xs font-semibold uppercase tracking-[0.08em] transition-colors hover:bg-black hover:text-white" href="mailto:hello@webandwolf.com?subject=Free%20Consultation&body=Let%20us%20know%20what%20services%20you're%20looking%20for%2C%20and%20we'll%20be%20in%20touch%20to%20schedule%20a%20complimentary%20initial%20consult.">
-              Schedule a Free Consultation <span className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"><Arrow /></span>
-            </a>
-          </div>
-          <AnimatedSectionRule mode="continuous" />
-          <div className="flex flex-col gap-4 py-5 text-[11px] font-semibold uppercase tracking-[0.08em] sm:flex-row sm:items-center sm:justify-between">
-            <p>© Web &amp; Wolf LLC 2026</p>
-            <div className="flex gap-5">
-              <a className="hover:underline" href="https://www.instagram.com/webandwolf" target="_blank" rel="noreferrer">Instagram</a>
-              <a className="hover:underline" href="https://webandwolf.com/privacy">Privacy Policy</a>
-              <span aria-hidden="true">✽</span>
-              <a className="hover:underline" href="https://webandwolf.com/tos">Terms of Service</a>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
