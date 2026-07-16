@@ -19,6 +19,7 @@ function ThemeIcon({ theme }: { theme: "light" | "dark" }) {
 
 export default function SiteFooter() {
   const { theme, toggleTheme } = useTheme();
+  const targetTheme = theme === "light" ? "dark" : "light";
 
   return (
     <footer className="px-5 pb-6 sm:px-8 lg:px-12">
@@ -46,10 +47,10 @@ export default function SiteFooter() {
               type="button"
               className="theme-toggle"
               onClick={toggleTheme}
-              aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
-              title={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
+              aria-label={`Switch to ${targetTheme} mode`}
+              title={`Switch to ${targetTheme} mode`}
             >
-              <ThemeIcon theme={theme} />
+              <ThemeIcon theme={targetTheme} />
             </button>
             <a
               className="hover:underline"
