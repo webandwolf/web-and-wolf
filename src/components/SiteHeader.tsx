@@ -2,6 +2,42 @@ import { useEffect, useRef } from "react";
 
 const Arrow = () => <span aria-hidden="true">↗</span>;
 
+function BrandLogo() {
+  return (
+    <svg
+      className="site-logo-svg"
+      viewBox="0 0 1500 370"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <mask
+          id="web-and-wolf-logo-mask"
+          x="0"
+          y="0"
+          width="1500"
+          height="370"
+          maskUnits="userSpaceOnUse"
+          style={{ maskType: "alpha" }}
+        >
+          <image
+            href="/images/brand/web-and-wolf-logotype.webp"
+            width="1500"
+            height="370"
+            preserveAspectRatio="xMidYMid meet"
+          />
+        </mask>
+      </defs>
+      <rect
+        width="1500"
+        height="370"
+        fill="currentColor"
+        mask="url(#web-and-wolf-logo-mask)"
+      />
+    </svg>
+  );
+}
+
 export default function SiteHeader() {
   const navRef = useRef<HTMLDivElement | null>(null);
 
@@ -62,14 +98,10 @@ export default function SiteHeader() {
     <header className="pointer-events-none sticky top-4 z-[100] px-3 sm:px-4 lg:top-5 lg:px-5">
       <div
         ref={navRef}
-        className="nav-shell pointer-events-auto mx-auto flex h-[68px] max-w-[1600px] items-center justify-between border border-[var(--line-strong)] px-5 md:px-8 lg:px-10"
+        className="nav-shell pointer-events-auto mx-auto flex h-[68px] max-w-[1600px] items-center justify-between border px-5 md:px-8 lg:px-10"
       >
-        <a
-          href="/#top"
-          className="font-display text-[29px] leading-none tracking-[-0.04em]"
-          aria-label="Web and Wolf home"
-        >
-          Web &amp; Wolf
+        <a href="/#top" aria-label="Web and Wolf home">
+          <BrandLogo />
         </a>
         <nav aria-label="Primary navigation" className="flex items-center gap-3 md:gap-8">
           <a
@@ -85,7 +117,7 @@ export default function SiteHeader() {
             <span className="nav-link-label">Process</span>
           </a>
           <a
-            className="group inline-flex min-h-11 items-center gap-3 rounded-full border border-[var(--ink)] px-4 text-[12px] font-medium uppercase tracking-[0.06em] transition-colors hover:bg-[var(--ink)] hover:text-[var(--paper)] md:px-6"
+            className="nav-cta group inline-flex min-h-11 items-center gap-3 rounded-full border px-4 text-[12px] font-medium uppercase tracking-[0.06em] transition-colors md:px-6"
             href="mailto:hello@webandwolf.com?subject=Estimate%20Request"
           >
             <span className="nav-button-content">

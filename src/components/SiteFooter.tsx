@@ -17,6 +17,16 @@ function ThemeIcon({ theme }: { theme: "light" | "dark" }) {
   );
 }
 
+function InstagramIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3.75" y="3.75" width="16.5" height="16.5" rx="4.6" />
+      <circle cx="12" cy="12" r="3.65" />
+      <circle className="instagram-icon__dot" cx="17.35" cy="6.75" r="0.9" />
+    </svg>
+  );
+}
+
 export default function SiteFooter() {
   const { theme, toggleTheme } = useTheme();
   const targetTheme = theme === "light" ? "dark" : "light";
@@ -53,12 +63,14 @@ export default function SiteFooter() {
               <ThemeIcon theme={targetTheme} />
             </button>
             <a
-              className="hover:underline"
+              className="footer-icon-link"
               href="https://www.instagram.com/webandwolf"
               target="_blank"
               rel="noreferrer"
+              aria-label="Web and Wolf on Instagram"
+              title="Instagram"
             >
-              Instagram
+              <InstagramIcon />
             </a>
             <Link className="hover:underline" to="/privacy">
               Privacy Policy

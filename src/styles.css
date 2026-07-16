@@ -110,6 +110,8 @@ button {
 }
 
 .nav-shell {
+  --nav-foreground: var(--ink);
+  --nav-button-text: var(--paper);
   --gradient-strength: 0;
   --gradient-a: hsl(335 100% 61%);
   --gradient-b: hsl(46 100% 64%);
@@ -122,7 +124,20 @@ button {
   isolation: isolate;
   overflow: hidden;
   background: var(--paper);
+  border-color: var(--nav-foreground);
+  color: var(--nav-foreground);
   box-shadow: 0 8px 30px var(--shadow-soft);
+  transition: border-color 180ms ease, color 180ms ease;
+}
+
+.nav-shell[data-scrolled="true"] {
+  --nav-foreground: #0b0b0b;
+  --nav-button-text: #f2f0ec;
+}
+
+.nav-shell[data-scrolled="true"]:is(:hover, :focus-within) {
+  --nav-foreground: var(--ink);
+  --nav-button-text: var(--paper);
 }
 
 .nav-shell::before,
@@ -176,6 +191,22 @@ button {
 .nav-shell > * {
   position: relative;
   z-index: 1;
+}
+
+.site-logo-svg {
+  display: block;
+  width: auto;
+  height: 29px;
+  overflow: visible;
+}
+
+.nav-cta {
+  border-color: var(--nav-foreground);
+}
+
+.nav-cta:hover {
+  background: var(--nav-foreground);
+  color: var(--nav-button-text);
 }
 
 .nav-link-label,
@@ -433,7 +464,8 @@ button {
   text-transform: uppercase;
 }
 
-.theme-toggle {
+.theme-toggle,
+.footer-icon-link {
   display: inline-grid;
   width: 1.7rem;
   height: 1.7rem;
@@ -447,18 +479,21 @@ button {
   transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
 }
 
-.theme-toggle:hover {
+.theme-toggle:hover,
+.footer-icon-link:hover {
   background: var(--ink);
   color: var(--paper);
   transform: rotate(12deg);
 }
 
-.theme-toggle:focus-visible {
+.theme-toggle:focus-visible,
+.footer-icon-link:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
 
-.theme-toggle svg {
+.theme-toggle svg,
+.footer-icon-link svg {
   width: 0.92rem;
   height: 0.92rem;
   fill: none;
@@ -466,6 +501,11 @@ button {
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.65;
+}
+
+.footer-icon-link .instagram-icon__dot {
+  fill: currentColor;
+  stroke: none;
 }
 
 .legal-page {
