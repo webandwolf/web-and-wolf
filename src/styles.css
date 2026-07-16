@@ -349,7 +349,14 @@ button {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transform: scale(1.34);
+  transform-origin: center;
   animation: what-we-do-frame-in 190ms steps(2, end) both;
+}
+
+.service-media-backdrop img[src*="/images/what-we-do/"] {
+  transform: scale(1.34);
+  transform-origin: center;
 }
 
 .what-we-do__copy {
@@ -436,12 +443,12 @@ button {
   from {
     opacity: 0.15;
     filter: saturate(145%) contrast(115%);
-    transform: scale(1.015);
+    transform: scale(1.36);
   }
   to {
     opacity: 1;
     filter: saturate(100%) contrast(100%);
-    transform: scale(1);
+    transform: scale(1.34);
   }
 }
 
