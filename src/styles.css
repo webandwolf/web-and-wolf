@@ -399,7 +399,7 @@ button {
   animation: what-we-do-frame-in 190ms steps(2, end) both;
 }
 
-.service-media-backdrop img[src*="/images/what-we-do/"] {
+.service-media-backdrop img.is-sequence-frame {
   transform: scale(1.34);
   transform-origin: center;
 }

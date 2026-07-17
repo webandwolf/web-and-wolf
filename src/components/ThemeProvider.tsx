@@ -17,16 +17,25 @@ const getInitialTheme = (): Theme => {
 };
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  // The server snapshot is always light. Adopt the inline-script choice only
+  // after hydration so a saved/system dark theme cannot invalidate SSR markup.
+  const [theme, setTheme] = useState<Theme>("light");
+  const [hasMounted, setHasMounted] = useState(false);
 
   useEffect(() => {
+    setTheme(getInitialTheme());
+    setHasMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hasMounted) return;
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
     window.localStorage.setItem(THEME_STORAGE_KEY, theme);
 
     const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     themeColor?.setAttribute("content", theme === "dark" ? "#0d0e0f" : "#f2f0ec");
-  }, [theme]);
+  }, [hasMounted, theme]);
 
   const value = useMemo<ThemeContextValue>(
     () => ({

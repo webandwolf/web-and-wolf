@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import AnimatedSectionRule from "./AnimatedSectionRule";
 import { useTheme } from "./ThemeProvider";
+import { useSiteContent } from "../content/SiteContentProvider";
 
 const Arrow = () => <span aria-hidden="true">↗</span>;
 
@@ -29,29 +30,32 @@ function InstagramIcon() {
 
 export default function SiteFooter() {
   const { theme, toggleTheme } = useTheme();
+  const { content } = useSiteContent();
+  const { finalCta } = content.homepage;
+  const { settings } = content;
   const targetTheme = theme === "light" ? "dark" : "light";
 
   return (
     <footer className="px-5 pb-6 sm:px-8 lg:px-12">
       <div className="mx-auto max-w-[1600px]">
-        <div className="flex min-h-[64vh] flex-col items-center justify-center py-20 text-center">
-          <p className="eyebrow mb-10">Ready when you are</p>
+        {finalCta.visible ? <div className="flex min-h-[64vh] flex-col items-center justify-center py-20 text-center">
+          <p className="eyebrow mb-10">{finalCta.eyebrow}</p>
           <h2 className="max-w-[1100px] font-display text-[clamp(4.5rem,10vw,10rem)] leading-[0.78] tracking-[-0.055em]">
-            You’ll know us by our work.
+            {finalCta.heading}
           </h2>
           <a
             className="group mt-12 inline-flex min-h-14 items-center gap-4 rounded-full border border-[var(--ink)] px-7 text-xs font-semibold uppercase tracking-[0.08em] transition-colors hover:bg-[var(--ink)] hover:text-[var(--paper)]"
-            href="mailto:hello@webandwolf.com?subject=Free%20Consultation&body=Let%20us%20know%20what%20services%20you're%20looking%20for%2C%20and%20we'll%20be%20in%20touch%20to%20schedule%20a%20complimentary%20initial%20consult."
+            href={finalCta.url}
           >
-            Schedule a Free Consultation{" "}
+            {finalCta.label}{" "}
             <span className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
               <Arrow />
             </span>
           </a>
-        </div>
+        </div> : null}
         <AnimatedSectionRule mode="continuous" />
         <div className="flex flex-col gap-4 py-5 text-[11px] font-semibold uppercase tracking-[0.08em] sm:flex-row sm:items-center sm:justify-between">
-          <p>© Web &amp; Wolf LLC 2026</p>
+          <p>{settings.footer.copyright}</p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             <button
               type="button"
@@ -62,22 +66,25 @@ export default function SiteFooter() {
             >
               <ThemeIcon theme={targetTheme} />
             </button>
-            <a
-              className="footer-icon-link"
-              href="https://www.instagram.com/webandwolf"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Web and Wolf on Instagram"
-              title="Instagram"
-            >
-              <InstagramIcon />
-            </a>
+            {settings.socialLinks.map((social) => (
+              <a
+                key={`${social.platform}-${social.url}`}
+                className="footer-icon-link"
+                href={social.url}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={social.label}
+                title={social.platform === "instagram" ? "Instagram" : social.label}
+              >
+                {social.platform === "instagram" ? <InstagramIcon /> : <span aria-hidden="true">↗</span>}
+              </a>
+            ))}
             <Link className="hover:underline" to="/privacy">
-              Privacy Policy
+              {settings.footer.privacyLabel}
             </Link>
             <span aria-hidden="true">✽</span>
             <Link className="hover:underline" to="/tos">
-              Terms of Service
+              {settings.footer.termsLabel}
             </Link>
           </div>
         </div>

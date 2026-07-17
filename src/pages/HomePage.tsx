@@ -6,9 +6,11 @@ import SiteFooter from "../components/SiteFooter";
 import SiteHeader from "../components/SiteHeader";
 import WhatWeDoSection from "../components/WhatWeDoSection";
 import type { ActiveServiceMedia } from "../components/ServiceMediaBackdrop";
-import { heroMedia, imageBase, industries, services } from "../content/siteContent";
+import { useSiteContent } from "../content/SiteContentProvider";
+import type { ServiceContent } from "../content/models";
+import { usePageMetadata } from "../content/usePageMetadata";
 
-function IndustrySequence({ hidden = false }: { hidden?: boolean }) {
+function IndustrySequence({ industries, hidden = false }: { industries: string[]; hidden?: boolean }) {
   return (
     <span className="ticker-sequence" aria-hidden={hidden || undefined}>
       {industries.map((industry) => (
@@ -22,11 +24,14 @@ function IndustrySequence({ hidden = false }: { hidden?: boolean }) {
 }
 
 export default function Home() {
+  const { content } = useSiteContent();
+  const { homepage, services, settings } = content;
   const [activeServiceMedia, setActiveServiceMedia] = useState<ActiveServiceMedia | null>(null);
   const isServiceMediaActive = activeServiceMedia !== null;
+  usePageMetadata(homepage.seo, settings.identity.siteName);
 
   const activateServiceMedia = (
-    service: (typeof services)[number],
+    service: ServiceContent,
     index: number,
     card: HTMLElement,
   ) => {
@@ -90,45 +95,43 @@ export default function Home() {
       <ServiceMediaBackdrop active={activeServiceMedia} />
 
       <main id="main">
-        <section id="top" className="relative mx-auto max-w-[1600px] px-5 pb-20 pt-20 sm:px-8 md:pb-28 md:pt-24 lg:px-12 lg:pt-28">
+        {homepage.hero.visible ? <section id="top" className="relative mx-auto max-w-[1600px] px-5 pb-20 pt-20 sm:px-8 md:pb-28 md:pt-24 lg:px-12 lg:pt-28">
           <div className="hero-title-stage relative">
             <div className="hero-side-labels mb-7 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.12em] md:absolute md:inset-x-0 md:top-1/2 md:z-20 md:mb-0 md:-translate-y-1/2 md:text-xs">
-              <span>Product</span>
-              <span>Marketing</span>
+              <span>{homepage.hero.sideLabels.left}</span>
+              <span>{homepage.hero.sideLabels.right}</span>
             </div>
             <h1 className="relative z-10 mx-auto max-w-[1000px] text-center font-display text-[clamp(4.1rem,8.1vw,8.25rem)] leading-[0.82] tracking-[-0.055em]">
-              <span className="block">Strategic branding</span>
-              <span className="block">and design for</span>
-              <span className="block">consumer goods.</span>
+              {homepage.hero.headlineLines.map((line) => <span className="block" key={line}>{line}</span>)}
             </h1>
           </div>
 
-          <DraggableHeroGallery items={heroMedia} />
-          <a href="#about" className="mt-8 inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.12em] md:mt-10">
-            Explore the studio <span aria-hidden="true">↓</span>
+          <DraggableHeroGallery items={homepage.hero.media} />
+          <a href={homepage.hero.exploreLink.url} className="mt-8 inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.12em] md:mt-10">
+            {homepage.hero.exploreLink.label} <span aria-hidden="true">↓</span>
           </a>
-        </section>
+        </section> : null}
 
         <AnimatedSectionRule />
 
-        <WhatWeDoSection />
+        {homepage.whatWeDo.visible ? <WhatWeDoSection content={homepage.whatWeDo} /> : null}
 
         <AnimatedSectionRule />
 
         <section className="overflow-hidden py-7 md:py-10" aria-label="Industries served">
           <div className="marquee flex w-max whitespace-nowrap font-display text-[clamp(3.4rem,6.5vw,7rem)] leading-none tracking-[-0.045em]">
-            <IndustrySequence />
-            <IndustrySequence hidden />
+            <IndustrySequence industries={homepage.industries} />
+            <IndustrySequence industries={homepage.industries} hidden />
           </div>
         </section>
 
         <AnimatedSectionRule />
 
-        <section id="services" className="relative mx-auto max-w-[1600px] px-5 py-20 sm:px-8 md:py-28 lg:px-12 lg:py-36">
+        {homepage.servicesIntro.visible ? <section id="services" className="relative mx-auto max-w-[1600px] px-5 py-20 sm:px-8 md:py-28 lg:px-12 lg:py-36">
           <div className="grid gap-10 md:grid-cols-12 md:gap-8">
-            <p className="eyebrow md:col-span-3">Built around the brief</p>
+            <p className="eyebrow md:col-span-3">{homepage.servicesIntro.eyebrow}</p>
             <p className="font-display text-[clamp(2.6rem,4.6vw,5rem)] leading-[1.01] tracking-[-0.035em] md:col-span-9">
-              We’re a full-service agency that crafts custom brand solutions. Whether that’s luxurious textural packaging, an immersive retail interior, a multi-faceted digital presence, or all of the above—every solution we offer is bespoke. This allows us to create exactly what you need, without anything you don’t.
+              {homepage.servicesIntro.introduction}
             </p>
           </div>
 
@@ -168,48 +171,43 @@ export default function Home() {
                   </span>
                   <span className="pointer-events-none relative z-10 mt-auto">
                     <span className="block font-display text-[30px] leading-[0.95] tracking-[-0.035em]">{service.title}</span>
-                    <span className="mt-5 block text-sm leading-[1.45] opacity-70 transition-opacity group-hover:opacity-90">{service.body}</span>
+                    <span className="mt-5 block text-sm leading-[1.45] opacity-70 transition-opacity group-hover:opacity-90">{service.description}</span>
                   </span>
                 </div>
               </li>
             ))}
           </ol>
-        </section>
+        </section> : null}
 
         <StraightSectionRule />
 
-        <section id="process">
+        {homepage.process.visible ? <section id="process">
           <div className="mx-auto grid max-w-[1600px] md:grid-cols-2">
             <div className="relative min-h-[440px] overflow-hidden md:min-h-[760px]">
-              <img className="absolute inset-0 h-full w-full object-cover" src={`${imageBase}/3a2a515e-bc8e-4b45-a393-3145f39336ed/dead-work.jpg?format=1500w`} alt="a room with a wood floor and concrete wall, across the floor there are books and leaning on the wall are framed designs" loading="lazy" decoding="async" />
-              <span className="absolute left-5 top-5 rounded-full bg-[var(--paper)] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] md:left-8 md:top-8">Process</span>
+              {homepage.process.media.kind === "image" ? <img className="absolute inset-0 h-full w-full object-cover" src={homepage.process.media.src} alt={homepage.process.media.alt} style={{ objectPosition: homepage.process.media.objectPosition }} loading="lazy" decoding="async" /> : <video className="absolute inset-0 h-full w-full object-cover" src={homepage.process.media.src} poster={homepage.process.media.poster} autoPlay muted loop playsInline aria-label={homepage.process.media.alt} />}
+              <span className="absolute left-5 top-5 rounded-full bg-[var(--paper)] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] md:left-8 md:top-8">{homepage.process.eyebrow}</span>
             </div>
             <div className="flex flex-col justify-between px-5 py-16 sm:px-8 md:px-12 md:py-14 lg:px-16">
               <p className="font-display text-[clamp(3rem,5vw,6.25rem)] leading-[0.9] tracking-[-0.045em]">
-                You know <em>your</em> brand. We know branding.
+                {homepage.process.headingPrefix}<em>{homepage.process.headingEmphasis}</em>{homepage.process.headingSuffix}
               </p>
               <div className="mt-20 grid gap-8 text-sm leading-[1.5] sm:grid-cols-2 md:mt-12 md:grid-cols-1 lg:grid-cols-2">
-                <p>
-                  To produce the best results, it's important that we work together in a partnership. If we took on the exploration of what your brand is about, and then came back and asked you to choose which design would perform best—that’s not a great use of our strengths.
-                </p>
-                <p className="text-[var(--ink-muted)]">
-                  Clients have the greatest insights early in the creative process, at the concept stage, so that’s where we bring you in. We’ll strategize with you, and from that strategy, dive into market segment research, design, and planning.
-                </p>
+                {homepage.process.body.map((paragraph, index) => <p className={index > 0 ? "text-[var(--ink-muted)]" : undefined} key={paragraph}>{paragraph}</p>)}
               </div>
             </div>
           </div>
-        </section>
+        </section> : null}
 
         <StraightSectionRule />
 
-        <section className="mx-auto max-w-[1600px] px-5 py-20 sm:px-8 md:py-28 lg:px-12">
+        {homepage.goodFit.visible ? <section className="mx-auto max-w-[1600px] px-5 py-20 sm:px-8 md:py-28 lg:px-12">
           <div className="grid gap-8 pb-16 md:grid-cols-12 md:pb-24">
-            <p className="eyebrow md:col-span-3">A good fit</p>
+            <p className="eyebrow md:col-span-3">{homepage.goodFit.eyebrow}</p>
             <p className="font-display text-[clamp(2.8rem,5.2vw,5.8rem)] leading-[0.95] tracking-[-0.04em] md:col-span-9">
-              For ambitious consumer brands that value clarity, character, and a genuinely collaborative process.
+              {homepage.goodFit.statement}
             </p>
           </div>
-        </section>
+        </section> : null}
 
         <AnimatedSectionRule />
       </main>

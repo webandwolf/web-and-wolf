@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
-import type { MediaAsset } from "../content/siteContent";
+import type { MediaAsset } from "../content/models";
 
 export type ActiveServiceMedia = {
   index: number;
@@ -47,7 +47,14 @@ export default function ServiceMediaBackdrop({ active }: { active: ActiveService
       style={style}
     >
       {activeAsset?.kind === "image" ? (
-        <img key={activeAsset.src} src={activeAsset.src} alt="" decoding="async" />
+        <img
+          key={activeAsset.src}
+          className={activeAsset.src.includes("frame-") ? "is-sequence-frame" : undefined}
+          src={activeAsset.src}
+          alt=""
+          decoding="async"
+          style={{ objectPosition: activeAsset.objectPosition }}
+        />
       ) : null}
       {activeAsset?.kind === "video" ? (
         <video
@@ -58,6 +65,7 @@ export default function ServiceMediaBackdrop({ active }: { active: ActiveService
           muted
           loop
           playsInline
+          style={{ objectPosition: activeAsset.objectPosition }}
         />
       ) : null}
     </div>
