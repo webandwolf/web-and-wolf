@@ -131,6 +131,12 @@ curl --fail http://localhost:8080/health
 curl --fail http://localhost:8080/api/globals/site-settings?depth=0
 ```
 
+For local Herd work, reapply the loopback-only override after a restore so the existing `cms.web-and-wolf.test` proxy can reach Payload again:
+
+```sh
+docker compose -f docker-compose.yml -f docker-compose.herd.yml up -d cms caddy
+```
+
 ## Host migration checklist
 
 1. Copy or clone Git-tracked frontend, CMS schemas, migrations, proxy files, and scripts.
