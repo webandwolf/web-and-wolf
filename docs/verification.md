@@ -28,7 +28,7 @@ This file records repeatable acceptance checks and the result of the July 17, 20
 - Frontend production dependency audit: zero advisories
 - CMS production dependency audit: no high or critical advisories; five moderate no-fix entries in the single Payload PostgreSQL/Drizzle/esbuild-kit toolchain described in `docs/operations.md`
 - Herd frontend proxy at `http://web-and-wolf.test`
-- Additive Payload proxy at `http://cms.web-and-wolf.test` → `127.0.0.1:3001`
+- Additive, site-specific Payload proxy at `https://cms.web-and-wolf.test` → `127.0.0.1:3001` (with HTTP redirected by Herd)
 - Payload Admin login at `/admin/login`
 
 ## Browser acceptance

@@ -16,12 +16,18 @@ import { migrations } from './migrations'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
-const defaultOrigins = ['http://127.0.0.1:3000', 'http://localhost:3000', 'http://web-and-wolf.test']
+const defaultOrigins = [
+  'http://127.0.0.1:3000',
+  'http://localhost:3000',
+  'http://web-and-wolf.test',
+  'http://cms.web-and-wolf.test',
+  'https://cms.web-and-wolf.test',
+]
 const configuredOrigins = (process.env.FRONTEND_ORIGINS ?? '')
   .split(',')
   .map((origin) => origin.trim())
   .filter(Boolean)
-const allowedOrigins = [...new Set([...defaultOrigins, ...configuredOrigins])]
+const allowedOrigins = [...new Set(configuredOrigins.length > 0 ? configuredOrigins : defaultOrigins)]
 const smtpHost = process.env.SMTP_HOST
 const smtpUser = process.env.SMTP_USER
 const smtpPass = process.env.SMTP_PASS

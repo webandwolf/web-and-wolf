@@ -14,7 +14,7 @@ docker compose -f docker-compose.yml -f docker-compose.herd.yml up -d postgres c
 The Herd-only override binds Payload to loopback port 3001. PostgreSQL remains private to Compose. Keep the existing additive proxy:
 
 ```sh
-herd proxy cms.web-and-wolf.test http://127.0.0.1:3001
+herd proxy --secure cms.web-and-wolf.test http://127.0.0.1:3001
 ```
 
 When Web & Wolf work is finished, stop only this stack and optionally the VM:
@@ -44,10 +44,10 @@ npm run dev
 Optional direct Admin hostname:
 
 ```sh
-herd proxy cms.web-and-wolf.test http://127.0.0.1:3001
+herd proxy --secure cms.web-and-wolf.test http://127.0.0.1:3001
 ```
 
-The Admin UI is then `http://cms.web-and-wolf.test/admin`. The proxy is additive and does not alter another Herd project. Without it, use `http://127.0.0.1:3001/admin`.
+The Admin UI is then `https://cms.web-and-wolf.test/admin`. Herd redirects the HTTP hostname to HTTPS, and Payload redirects the CMS root to `/admin`. This Herd command applies only to this hostname and does not alter another Herd project. Without the Herd proxy, use `http://127.0.0.1:3001/admin` and set `PAYLOAD_PUBLIC_SERVER_URL` to match before rebuilding the CMS.
 
 ## Complete Compose stack
 
@@ -152,7 +152,7 @@ docker compose -f docker-compose.yml -f docker-compose.herd.yml up -d cms caddy
 - Never put Payload secrets, database credentials, or admin tokens in a `VITE_` variable.
 - Browser requests are anonymous, published-only GETs with `credentials: omit`.
 - Keep `FRONTEND_ORIGINS` to the exact expected origins.
-- Terminate production TLS at Caddy and use a long random `PAYLOAD_SECRET`.
+- Terminate production TLS at Caddy, set `PAYLOAD_PUBLIC_SERVER_URL` to the public `https://` CMS origin so authentication cookies remain secure, and use a long random `PAYLOAD_SECRET`.
 - Configure SMTP before relying on password-reset email; without an adapter, Payload logs email to the server console.
 - Review `npm audit --omit=dev` during dependency upgrades; do not force incompatible Payload/Next updates.
 
