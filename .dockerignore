@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+!.env.example
+.DS_Store
+backups
+dist
+dist-ssr
+node_modules
+cms/.next
+cms/media
+cms/node_modules

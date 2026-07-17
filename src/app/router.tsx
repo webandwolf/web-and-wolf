@@ -1,32 +1,16 @@
-import { createBrowserRouter } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
+import HomePage from "../pages/HomePage";
+import NotFoundPage from "../pages/NotFoundPage";
+import PrivacyPage from "../pages/PrivacyPage";
+import TermsPage from "../pages/TermsPage";
 
-export const router = createBrowserRouter([
-  {
-    path: "/",
-    lazy: async () => {
-      const { default: Component } = await import("../pages/HomePage");
-      return { Component };
-    },
-  },
-  {
-    path: "/privacy",
-    lazy: async () => {
-      const { default: Component } = await import("../pages/PrivacyPage");
-      return { Component };
-    },
-  },
-  {
-    path: "/tos",
-    lazy: async () => {
-      const { default: Component } = await import("../pages/TermsPage");
-      return { Component };
-    },
-  },
-  {
-    path: "*",
-    lazy: async () => {
-      const { default: Component } = await import("../pages/NotFoundPage");
-      return { Component };
-    },
-  },
-]);
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/privacy" element={<PrivacyPage />} />
+      <Route path="/tos" element={<TermsPage />} />
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
+  );
+}

@@ -1,6 +1,9 @@
 import LegalDocumentPage from "../components/LegalDocumentPage";
-import privacyMarkdown from "../content/privacy.md?raw";
+import { useSiteContent } from "../content/SiteContentProvider";
 
 export default function PrivacyPage() {
-  return <LegalDocumentPage title="Privacy policy" markdown={privacyMarkdown} />;
+  const { content } = useSiteContent();
+  const page = content.legalPages.find((item) => item.slug === "privacy");
+  if (!page) return <main className="legal-page">Privacy policy content is temporarily unavailable.</main>;
+  return <LegalDocumentPage page={page} />;
 }

@@ -1,0 +1,12 @@
+:80 {
+	encode zstd gzip
+
+	@cms path /api/* /admin* /_next/* /health
+	handle @cms {
+		reverse_proxy cms:3000
+	}
+
+	handle {
+		reverse_proxy frontend:80
+	}
+}

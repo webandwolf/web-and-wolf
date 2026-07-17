@@ -1,13 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import { whatWeDo } from "../content/siteContent";
+import type { HomepageContent } from "../content/models";
 
 const clamp = (value: number, minimum = 0, maximum = 1) =>
   Math.min(maximum, Math.max(minimum, value));
-const bodyTokens = whatWeDo.body.split(/(\s+)/);
-const finalWordSpaceIndex = bodyTokens.length - 2;
-
-export default function WhatWeDoSection() {
+export default function WhatWeDoSection({ content: whatWeDo }: { content: HomepageContent["whatWeDo"] }) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const previewStartedAtRef = useRef(0);
   const [revealProgress, setRevealProgress] = useState(0);
@@ -16,6 +13,8 @@ export default function WhatWeDoSection() {
   const [isCycling, setIsCycling] = useState(false);
   const [isBodyEngageable, setIsBodyEngageable] = useState(false);
   const [frameIndex, setFrameIndex] = useState(0);
+  const bodyTokens = whatWeDo.body.split(/(\s+)/);
+  const finalWordSpaceIndex = bodyTokens.length - 2;
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -49,7 +48,7 @@ export default function WhatWeDoSection() {
       window.removeEventListener("resize", requestUpdate);
       if (animationFrame) window.cancelAnimationFrame(animationFrame);
     };
-  }, []);
+  }, [whatWeDo.body.length]);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -58,10 +57,10 @@ export default function WhatWeDoSection() {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
-        whatWeDo.frames.forEach((src) => {
+        whatWeDo.frames.forEach((frame) => {
           const image = new Image();
           image.decoding = "async";
-          image.src = src;
+          image.src = frame.src;
         });
         observer.disconnect();
       },
@@ -69,7 +68,7 @@ export default function WhatWeDoSection() {
     );
     observer.observe(section);
     return () => observer.disconnect();
-  }, []);
+  }, [whatWeDo.frames]);
 
   useEffect(() => {
     if (isFlashing && isCycling && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -139,8 +138,8 @@ export default function WhatWeDoSection() {
       >
         <div className="what-we-do__frame" aria-hidden="true">
           <img
-            key={whatWeDo.frames[frameIndex]}
-            src={whatWeDo.frames[frameIndex]}
+            key={whatWeDo.frames[frameIndex]?.src}
+            src={whatWeDo.frames[frameIndex]?.src}
             alt=""
             decoding="async"
           />
@@ -166,7 +165,7 @@ export default function WhatWeDoSection() {
               onFocus={startPreview}
               onClick={() => engageTrigger()}
             >
-              {whatWeDo.title}
+              {whatWeDo.heading}
             </button>
           </h2>
           <p className="what-we-do__body">

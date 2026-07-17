@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import type { CSSProperties, PointerEvent as ReactPointerEvent, RefObject } from "react";
-import type { HeroMediaItem } from "../content/siteContent";
+import type { HeroMediaItem } from "../content/models";
 
 type DragTransform = {
   x: number;

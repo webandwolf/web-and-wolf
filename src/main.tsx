@@ -1,10 +1,22 @@
 import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import App from "./App";
 import "./styles.css";
 
-createRoot(document.getElementById("root")!).render(
+const rootElement = document.getElementById("root")!;
+const app = (
   <StrictMode>
     <App />
-  </StrictMode>,
+  </StrictMode>
 );
+
+const prerenderPath = rootElement.dataset.prerenderPath;
+const canHydrate = rootElement.hasChildNodes() && prerenderPath === window.location.pathname;
+
+if (canHydrate) hydrateRoot(rootElement, app);
+else {
+  // A static host may serve the home document for an unknown React Router URL.
+  // Discard mismatched SSR markup instead of producing a hydration error.
+  rootElement.replaceChildren();
+  createRoot(rootElement).render(app);
+}

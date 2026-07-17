@@ -1,6 +1,23 @@
-import { Link } from "react-router-dom";
+import { useMemo } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { useSiteContent } from "../content/SiteContentProvider";
+import { usePageMetadata } from "../content/usePageMetadata";
 
 export default function NotFoundPage() {
+  const location = useLocation();
+  const { content } = useSiteContent();
+  const seo = useMemo(
+    () => ({
+      ...content.settings.defaultSeo,
+      title: "Page not found — Web & Wolf",
+      description: "The requested Web & Wolf page could not be found.",
+      canonicalUrl: new URL(location.pathname, content.settings.defaultSeo.canonicalUrl).toString(),
+      robots: "noindex,nofollow",
+    }),
+    [content.settings.defaultSeo, location.pathname],
+  );
+  usePageMetadata(seo, content.settings.identity.siteName);
+
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-[var(--paper)] px-5 text-center text-[var(--ink)]">
       <p className="eyebrow">Page not found</p>

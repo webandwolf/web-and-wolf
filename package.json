@@ -1,20 +1,32 @@
 {
-  "name": "web-and-wolf-prototype",
-  "version": "0.1.0",
+  "name": "web-and-wolf",
+  "version": "1.0.0",
   "private": true,
   "engines": {
     "node": ">=22.13.0"
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "dev:cms": "npm --prefix cms run dev",
+    "build": "npm run build:frontend",
+    "build:frontend": "npm run check:frontend && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
+    "build:cms": "npm --prefix cms run build",
+    "build:all": "npm run build:frontend && npm run build:cms",
     "preview": "vite preview",
-    "check": "tsc --noEmit"
+    "check": "npm run check:frontend && npm run check:cms",
+    "check:frontend": "tsc --noEmit",
+    "check:cms": "npm --prefix cms run check",
+    "cms:types": "npm --prefix cms run generate:types",
+    "cms:importmap": "npm --prefix cms run generate:importmap",
+    "cms:migrate": "npm --prefix cms run migrate",
+    "cms:migrate:create": "npm --prefix cms run migrate:create",
+    "cms:seed": "npm --prefix cms run seed"
   },
   "dependencies": {
     "react": "19.2.6",
     "react-dom": "19.2.6",
-    "react-router-dom": "^7.18.1"
+    "react-router-dom": "^7.18.1",
+    "zod": "^4.3.6"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.2.1",

@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react";
+import { useSiteContent } from "../content/SiteContentProvider";
 
 const Arrow = () => <span aria-hidden="true">↗</span>;
 
-function BrandLogo() {
+function BrandLogo({ src }: { src: string }) {
   return (
     <svg
       className="site-logo-svg"
@@ -21,7 +22,7 @@ function BrandLogo() {
           style={{ maskType: "alpha" }}
         >
           <image
-            href="/images/brand/web-and-wolf-logotype.webp"
+            href={src}
             width="1500"
             height="370"
             preserveAspectRatio="xMidYMid meet"
@@ -39,7 +40,10 @@ function BrandLogo() {
 }
 
 export default function SiteHeader() {
+  const { content } = useSiteContent();
+  const { settings } = content;
   const navRef = useRef<HTMLDivElement | null>(null);
+  const logoSrc = settings.identity.logo?.src ?? "/images/brand/web-and-wolf-logotype.webp";
 
   useEffect(() => {
     let animationFrame = 0;
@@ -100,28 +104,25 @@ export default function SiteHeader() {
         ref={navRef}
         className="nav-shell pointer-events-auto mx-auto flex h-[68px] max-w-[1600px] items-center justify-between border px-5 md:px-8 lg:px-10"
       >
-        <a href="/#top" aria-label="Web and Wolf home">
-          <BrandLogo />
+        <a href="/#top" aria-label={settings.identity.homeLabel}>
+          <BrandLogo src={logoSrc} />
         </a>
         <nav aria-label="Primary navigation" className="flex items-center gap-3 md:gap-8">
-          <a
-            className="hidden text-[12px] font-medium uppercase tracking-[0.08em] transition-opacity hover:opacity-55 md:block"
-            href="/#services"
-          >
-            <span className="nav-link-label">Services</span>
-          </a>
-          <a
-            className="hidden text-[12px] font-medium uppercase tracking-[0.08em] transition-opacity hover:opacity-55 md:block"
-            href="/#process"
-          >
-            <span className="nav-link-label">Process</span>
-          </a>
+          {settings.navigation.map((item) => (
+            <a
+              key={`${item.label}-${item.url}`}
+              className="hidden text-[12px] font-medium uppercase tracking-[0.08em] transition-opacity hover:opacity-55 md:block"
+              href={item.url}
+            >
+              <span className="nav-link-label">{item.label}</span>
+            </a>
+          ))}
           <a
             className="nav-cta group inline-flex min-h-11 items-center gap-3 rounded-full border px-4 text-[12px] font-medium uppercase tracking-[0.06em] transition-colors md:px-6"
-            href="mailto:hello@webandwolf.com?subject=Estimate%20Request"
+            href={settings.consultation.url}
           >
             <span className="nav-button-content">
-              Start a Project{" "}
+              {settings.consultation.label}{" "}
               <span className="inline-block transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                 <Arrow />
               </span>
