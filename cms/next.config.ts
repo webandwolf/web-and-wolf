@@ -9,6 +9,15 @@ const dirname = path.dirname(filename)
 const nextConfig: NextConfig = {
   output: 'standalone',
   outputFileTracingRoot: dirname,
+  async redirects() {
+    return [
+      {
+        source: '/',
+        destination: '/admin',
+        permanent: false,
+      },
+    ]
+  },
   images: {
     localPatterns: [{ pathname: '/api/media/file/**' }],
   },
